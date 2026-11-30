@@ -1,3 +1,4 @@
+import { whenIdle } from "#lib/idle.ts";
 import { timing } from "#lib/styles/tokens.stylex.ts";
 
 const LOUDEST = 1.5;
@@ -32,8 +33,6 @@ export function warm() {
   whenIdle(() => crackleOf(ctx));
   whenIdle(() => hissOf(ctx));
 }
-
-const whenIdle = (task: () => void) => (globalThis.requestIdleCallback ?? setTimeout)(task);
 
 export function warmOnFirstUse() {
   const later = () => {

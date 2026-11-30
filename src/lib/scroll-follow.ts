@@ -7,7 +7,7 @@ const FRAME = 1000 / 60;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-export function chase(onFrame: (value: number) => void, from = 0) {
+function chase(onFrame: (value: number) => void, from = 0) {
   let value = from;
   let target = from;
   let frame = 0;

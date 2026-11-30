@@ -31,7 +31,7 @@ Vite only reads `import.meta.glob` queries written as literals, which is why the
 
 ### Fonts
 
-`static/fonts/geist-mono-variable.woff2` has no Cyrillic: the site doesn't write in it. Every other glyph and OpenType feature is kept. Geist is under the OFL with no Reserved Font Name, so a subset can keep the name. To subset a new release the same way, with fontTools: `pyftsubset <font> --unicodes=<every code point in the font but U+0400–052F, 1C80–1C8F, 2DE0–2DFF, A640–A69F> --layout-features='*' --layout-scripts='*' --name-IDs='*' --name-legacy --name-languages='*' --notdef-outline --glyph-names --legacy-kern --passthrough-tables --no-prune-unicode-ranges --flavor=woff2`.
+`src/fonts/geist-mono-variable.woff2` has no Cyrillic: the site doesn't write in it. Every other glyph and OpenType feature is kept. Geist is under the OFL with no Reserved Font Name, so a subset can keep the name. To subset a new release the same way, with fontTools: `pyftsubset <font> --unicodes=<every code point in the font but U+0400–052F, 1C80–1C8F, 2DE0–2DFF, A640–A69F> --layout-features='*' --layout-scripts='*' --name-IDs='*' --name-legacy --name-languages='*' --notdef-outline --glyph-names --legacy-kern --passthrough-tables --no-prune-unicode-ranges --flavor=woff2`.
 
 - StyleX adds its CSS after Vite has minified the stylesheet, so it minifies its own rules with Lightning CSS. Its browser targets come from `browserslist` in `package.json`.
 - The StyleX plugin hard-codes `enforce: "pre"` and has no option for it, so it would run its Babel step on raw `.svelte` files and fail to parse them. `vite.config.ts` clears `enforce` so it runs on Svelte's compiled JavaScript instead.

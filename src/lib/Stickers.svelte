@@ -2,6 +2,13 @@
   import { claudeCodeArt, operaHouseArt, type Art } from "#lib/stickers/art.ts";
   import { boxOf as cutBox, cutOf, maskOf, type Mark } from "#lib/stickers/cut.ts";
   import * as marks from "#lib/stickers/marks.ts";
+  import porsche911Colour from "#lib/stickers/colour/porsche-911.svg";
+  import porscheColour from "#lib/stickers/colour/porsche.svg";
+  import figmaColour from "#lib/stickers/colour/figma.svg";
+  import typescriptColour from "#lib/stickers/colour/typescript.svg";
+  import svelteColour from "#lib/stickers/colour/svelte.svg";
+  import nixosColour from "#lib/stickers/colour/nixos.svg";
+  import hdmColour from "#lib/stickers/colour/hdm.svg";
   import { palette, query, stack, sticker as p, stickerMotion, timing } from "#lib/styles/tokens.stylex.ts";
 
   type Em = [x: number, y: number];
@@ -46,14 +53,14 @@
       label: "Porsche 911",
       chapter: "work",
       mark: marks.porsche911,
-      colourFile: "/stickers/porsche-911.svg",
+      colourFile: porsche911Colour,
       at: { pin: "[data-pin=place]", rotate: 8, wide: [27, -4.5], phone: [20.7, -2.5] },
     },
     {
       label: "Porsche",
       chapter: "work",
       mark: marks.porsche,
-      colourFile: "/stickers/porsche.svg",
+      colourFile: porscheColour,
       at: { pin: "#about-heading", rotate: -6, wide: [6.1698, 0.6319], phone: [5.2135, 0.6527] },
     },
     {
@@ -64,10 +71,10 @@
       ink: p["--brand-claude"],
       at: { zone: "writing" },
     },
-    { label: "Figma", chapter: "tools", mark: marks.figma, colourFile: "/stickers/figma.svg" },
-    { label: "TypeScript", chapter: "tools", mark: marks.typescript, colourFile: "/stickers/typescript.svg" },
-    { label: "Svelte", chapter: "tools", mark: marks.svelte, colourFile: "/stickers/svelte.svg" },
-    { label: "Nix", chapter: "tools", mark: marks.nixos, colourFile: "/stickers/nixos.svg" },
+    { label: "Figma", chapter: "tools", mark: marks.figma, colourFile: figmaColour },
+    { label: "TypeScript", chapter: "tools", mark: marks.typescript, colourFile: typescriptColour },
+    { label: "Svelte", chapter: "tools", mark: marks.svelte, colourFile: svelteColour },
+    { label: "Nix", chapter: "tools", mark: marks.nixos, colourFile: nixosColour },
     { label: "Effect", chapter: "tools", mark: marks.effect, ink: p["--sticker-ink"] },
     { label: "Docker", chapter: "tools", mark: marks.docker, ink: p["--brand-docker"] },
     {
@@ -88,7 +95,7 @@
     { label: "React", chapter: "tools", mark: marks.react, ink: p["--brand-react"] },
     { label: "Next.js", chapter: "tools", mark: marks.nextjs, ink: p["--sticker-ink"] },
     { label: "LW Works", chapter: "work", mark: marks.lwWorks, ink: p["--sticker-ink"] },
-    { label: "HdM Stuttgart", chapter: "work", mark: marks.hdm, colourFile: "/stickers/hdm.svg" },
+    { label: "HdM Stuttgart", chapter: "work", mark: marks.hdm, colourFile: hdmColour },
   ];
 
   const LONG_PER_ASPECT = 0.1;
@@ -122,10 +129,12 @@
     type Vec,
   } from "#lib/stickers/fold.ts";
   import { onView } from "#lib/in-view.ts";
+  import { whenIdle } from "#lib/idle.ts";
   import { drop as dropSound, peel, stick, warm } from "#lib/sound.svelte.ts";
   import { reveal } from "#lib/styles/shared.ts";
   import { stickers } from "#lib/Stickers.styles.ts";
 
+  let { hydrated }: { hydrated: number } = $props();
   const uid = $props.id();
 
   type Phase = "flat" | "peeling" | "carried";
@@ -174,11 +183,11 @@
   const FALL_STAGGER = 120;
   const FALL_ON_SCROLL = 500;
 
-  let mounted = $state(false);
   let layer = $state<HTMLElement>();
   let drawer = $state<HTMLElement>();
   let open = $state(false);
   let shelved = $state(false);
+  const shelve = () => (shelved = true);
   let near = $state(false);
   let peeking = $state(false);
   let cover = $state<HTMLElement>();
@@ -271,22 +280,16 @@
       for (const item of items) if (!item.moved && item.phase === "flat") place(item);
     };
     const page = new ResizeObserver(resized);
-    const hydrated = performance.now();
+    const waited = performance.now() - hydrated;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const painted = requestAnimationFrame(() => {
-      timer = setTimeout(() => {
-        const waited = performance.now() - hydrated;
-        mounted = true;
-        void tick()
-          .then(() => document.fonts.ready)
-          .then(() => {
-            scatter();
-            fallIn(waited);
-            if (layer) page.observe(layer);
-            timer = setTimeout(() => (shelved = true));
-          });
+    void tick()
+      .then(() => document.fonts.ready)
+      .then(() => {
+        scatter();
+        const landed = fallIn(waited);
+        if (layer) page.observe(layer);
+        timer = setTimeout(() => whenIdle(shelve), landed);
       });
-    });
 
     const scrolled = () => {
       layerRect = undefined;
@@ -308,7 +311,6 @@
       removeEventListener("scroll", scrolled);
       removeEventListener("blur", blurred);
       removeEventListener("wheel", wheeled);
-      cancelAnimationFrame(painted);
       clearTimeout(timer);
       sizes?.disconnect();
       page.disconnect();
@@ -582,7 +584,7 @@
   }
 
   function fallIn(waited: number) {
-    if (!layer) return;
+    if (!layer) return 0;
     const { top } = layer.getBoundingClientRect();
     const onPage = items.filter((item) => !item.inBook);
     for (const item of onPage) item.fall = FALL_ON_SCROLL;
@@ -591,6 +593,7 @@
       .toSorted((a, b) => a.y - b.y || a.x - b.x);
     const after = Math.max(0, FALL_AFTER - waited);
     for (const [index, item] of onScreen.entries()) item.fall = after + index * FALL_STAGGER;
+    return after + Math.max(0, onScreen.length - 1) * FALL_STAGGER + timing.fallMs;
   }
 
   function freeSpot({ width, height }: Outline, zone: Box, avoid: Box[], hang = 0) {
@@ -793,6 +796,7 @@
   function approach(clientX: number, clientY: number) {
     const r = cover?.getBoundingClientRect();
     near = !open && !!r && Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2)) <= NEAR;
+    if (near) shelve();
   }
 
   function putAway(item: Placed) {
@@ -974,7 +978,13 @@
             )}
           >
             <LogoMark mark={item.mark} {...stylex.attrs(stickers.badgeMark)} />
-            <span {...stylex.attrs(stickers.sheen, stickers[sheens[item.badge]])}></span>
+            <span
+              {...stylex.attrs(
+                stickers.sheen,
+                stickers[sheens[item.badge]],
+                item.fall !== undefined && [stickers.glint, item.seen && stickers.falling],
+              )}
+            ></span>
           </span>
         </span>
         <span {...stylex.attrs(stickers.flapShadow)}>
@@ -1019,6 +1029,7 @@
               <img
                 src={item.colourFile}
                 alt=""
+                loading="lazy"
                 draggable="false"
                 {...stylex.attrs(
                   stickers.cutColour(
@@ -1068,7 +1079,6 @@
     </div>
 {/snippet}
 
-{#if mounted}
   <div bind:this={layer} aria-hidden="true" data-stickers {...stylex.attrs(stickers.layer, lifting && stickers.lifting)}>
     {#each items as item (item.label)}
       {#if !item.inBook}
@@ -1081,8 +1091,12 @@
       aria-hidden="true"
       tabindex="-1"
       title="Sticker book"
-      onclick={() => (open = !open)}
+      onclick={() => {
+        shelve();
+        open = !open;
+      }}
       onpointerenter={(event) => {
+        shelve();
         warm();
         peeking = event.pointerType === "mouse";
       }}
@@ -1165,5 +1179,4 @@
       </svg>
     </div>
   </div>
-{/if}
 

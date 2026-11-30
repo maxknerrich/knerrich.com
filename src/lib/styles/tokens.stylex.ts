@@ -37,7 +37,7 @@ export const surface = stylex.defineConsts({
   chrome: `linear-gradient(172deg, ${palette.chromeLight} 0%, ${palette.chromeMid} 40%, ${palette.chromeDark} 52%, ${palette.chromeLight} 66%, ${palette.chromeMid} 100%)`,
 });
 
-export const timing = stylex.defineConsts({ switchDelayMs: 120, slowMs: 240 });
+export const timing = stylex.defineConsts({ switchDelayMs: 120, slowMs: 240, fallMs: 550 });
 
 export const stack = stylex.defineConsts({
   stickers: 5,
@@ -168,8 +168,6 @@ export const sticker = stylex.defineVars({
   "--sticker-fall-height": "60px",
   "--sticker-fall-tilt": "32deg",
   "--sticker-perspective": "900px",
-  "--sticker-falling-shadow":
-    "drop-shadow(4px 8px 6px rgb(0 0 0 / 0.3)) drop-shadow(12px 26px 30px rgb(0 0 0 / 0.55))",
   "--flap-shadow": "drop-shadow(-2px 3px 3px rgb(0 0 0 / 0.4))",
 
   "--book-paper": "#f3f1ea",
@@ -264,7 +262,7 @@ export const motion = stylex.defineVars({
   "--reveal-later": "150ms",
   "--parallax": "6%",
   "--duration-letter": "600ms",
-  "--duration-fall": "550ms",
+  "--duration-fall": `${timing.fallMs}ms`,
   "--duration-grow": "600ms",
   "--fade-in": stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } }),
   "--ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",

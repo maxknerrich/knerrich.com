@@ -60,6 +60,7 @@
   import Mark from '#lib/logos/Mark.svelte';
   import { symbol } from '#lib/stickers/symbol.ts';
   import SiteFooter from '#lib/SiteFooter.svelte';
+  import switzer from '../fonts/switzer-variable.woff2';
   import { soundSetting, warmOnFirstUse } from '#lib/sound.svelte.ts';
   import { onMount } from 'svelte';
   import { glass, site } from '#lib/styles/shared.ts';
@@ -92,7 +93,7 @@
 
 <svelte:head>
   <link rel="alternate" type="application/atom+xml" title="Writing · Max Knerrich" href="/rss.xml" />
-  <link rel="preload" href="/fonts/switzer-variable.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+  <link rel="preload" href={switzer} as="font" type="font/woff2" crossorigin="anonymous" />
   {#if import.meta.env.DEV}
     <link rel="stylesheet" href="/virtual:stylex.css" />
   {/if}

@@ -13,7 +13,7 @@ One-colour marks (src/lib/stickers/marks.ts):
 - Local-first software: Ink & Switch,
   https://www.inkandswitch.com/static/logo/local-first-software-small.svg
 
-Colour files (static/stickers), each with its viewBox fitted to the logo:
+Colour files (src/lib/stickers/colour), each with its viewBox fitted to the logo:
 - svelte.svg: the Svelte logo, https://github.com/sveltejs/branding (MIT).
 - nixos.svg: the NixOS snowflake, https://github.com/NixOS/nixos-artwork,
   by Tim Cuthbertson and the NixOS contributors, CC BY 4.0.

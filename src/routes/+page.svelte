@@ -6,7 +6,6 @@
   import { EMAIL, MAILTO } from "#lib/contact.ts";
   import OgImage from "#lib/OgImage.svelte";
   import { homeJsonLd, NAME, SITE } from "#lib/site.ts";
-  import Stickers from "#lib/Stickers.svelte";
   import TypeIn from "#lib/TypeIn.svelte";
   import { playInView } from "#lib/in-view.ts";
   import { easeInOut, followScroll } from "#lib/scroll-follow.ts";
@@ -23,6 +22,21 @@
   let { data }: PageProps = $props();
   const headline = "I design and engineer software, from sync engines to car dashboards.";
   const also = headline.replace("I design", "I also design");
+
+  let stickers = $state<{ Stickers: typeof import("#lib/Stickers.svelte").default; hydrated: number }>();
+  $effect(() => {
+    const hydrated = performance.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const painted = requestAnimationFrame(() => {
+      timer = setTimeout(
+        () => void import("#lib/Stickers.svelte").then(({ default: Stickers }) => (stickers = { Stickers, hydrated })),
+      );
+    });
+    return () => {
+      cancelAnimationFrame(painted);
+      clearTimeout(timer);
+    };
+  });
 
   const offers = [
     {
@@ -186,7 +200,7 @@
       I set teams up to build with agents. Freelance design engineer.
     </p>
     <div {...stylex.attrs(landing.heroBottom)}>
-      <Stickers />
+      {#if stickers}<stickers.Stickers hydrated={stickers.hydrated} />{/if}
       <div {...stylex.attrs(landing.heroMeta, type.small, scroll.reveal, scroll.now, reveal.delay("650ms"))}>
         <p data-pin="place" {...stylex.attrs(landing.inline, landing.place, type.secondary)}>Sydney, AU</p>
         <div {...stylex.attrs(landing.inline, landing.heroPlace)}>
@@ -197,7 +211,7 @@
         </div>
       </div>
       <h1 id="intro" {...stylex.attrs(type.display, reveal.focus)}>
-        I design and engineer software, <TypeIn text="from sync engines to car dashboards." onLoad />
+        I design and engineer software, <span {...stylex.attrs(type.secondary)}>from sync engines to car dashboards.</span>
       </h1>
     </div>
   </section>

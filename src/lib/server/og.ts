@@ -35,7 +35,7 @@ const renderer = () =>
     const instance = new Renderer();
     await instance.registerFont({
       name: "Switzer",
-      data: readFileSync("static/fonts/switzer-variable.woff2"),
+      data: readFileSync("src/fonts/switzer-variable.woff2"),
     });
     return instance;
   })());

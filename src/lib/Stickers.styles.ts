@@ -58,21 +58,32 @@ const fall = stylex.keyframes({
       sticker["--sticker-fall-height"],
       `calc(${sticker["--sticker-fall-tilt"]} * -1)`,
     ),
-    filter: sticker["--sticker-falling-shadow"],
-    [stickerState["--sticker-px"]]: "0%",
-    [stickerState["--sticker-py"]]: "0%",
     animationTimingFunction: "cubic-bezier(0.45, 0, 0.55, 1)",
   },
   "8%": { opacity: 1 },
   "30%": {
     transform: hinged("0px", `calc(${sticker["--sticker-fall-tilt"]} * -1)`),
-    filter: sticker["--sticker-lifted-shadow"],
     animationTimingFunction: "cubic-bezier(0.5, 1, 0.89, 1)",
   },
   "100%": {
     transform: hinged("0px", "0deg"),
   },
 });
+
+const glint = stylex.keyframes({
+  "0%": {
+    [px]: "0%",
+    [py]: "0%",
+    animationTimingFunction: "cubic-bezier(0.45, 0, 0.55, 1)",
+  },
+});
+
+const falls = {
+  animationDuration: `calc(${motion["--duration-fall"]} * ${motion["--entrance-delay-scale"]})`,
+  animationDelay: `calc(${motion["--reveal-delay"]} * ${motion["--entrance-delay-scale"]})`,
+  animationFillMode: "backwards",
+  animationPlayState: "paused",
+} as const;
 
 export const stickers = stylex.create({
   layer: {
@@ -128,10 +139,11 @@ export const stickers = stylex.create({
   },
   fall: {
     animationName: { default: "none", [media.motion]: fall },
-    animationDuration: `calc(${motion["--duration-fall"]} * ${motion["--entrance-delay-scale"]})`,
-    animationDelay: `calc(${motion["--reveal-delay"]} * ${motion["--entrance-delay-scale"]})`,
-    animationFillMode: "backwards",
-    animationPlayState: "paused",
+    ...falls,
+  },
+  glint: {
+    animationName: { default: "none", [media.motion]: glint },
+    ...falls,
   },
   falling: {
     animationPlayState: "running",

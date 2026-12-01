@@ -1,4 +1,4 @@
-export const EMAIL = "max@knerrich.com";
+export const EMAIL = "hey@knerrich.com";
 export const MAILTO = `mailto:${EMAIL}`;
 
 export const SOCIAL = [

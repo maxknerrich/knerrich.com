@@ -21,7 +21,6 @@ export const GET = () =>
       "",
       "## Contact",
       "",
-      "- [Email](mailto:max@knerrich.com)",
       "- [LinkedIn](https://www.linkedin.com/in/maxknerrich/)",
       "- [GitHub](https://github.com/maxknerrich)",
       "",

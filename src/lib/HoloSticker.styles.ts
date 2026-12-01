@@ -65,6 +65,7 @@ export const holo = stylex.create({
     placeItems: "center",
     overflow: "hidden",
     borderRadius: "50%",
+    clipPath: "circle(50%)",
     color: sticker["--sticker-ink"],
     backgroundImage: `${sticker["--glitter"]}, conic-gradient(from 200deg, ${sticker["--sticker-iris-1"]}, ${sticker["--sticker-iris-2"]}, ${sticker["--sticker-iris-3"]}, ${sticker["--sticker-iris-4"]}, ${sticker["--sticker-iris-1"]}), linear-gradient(125deg, ${sticker["--holo-1"]}, ${sticker["--holo-2"]}, ${sticker["--holo-3"]}, ${sticker["--holo-4"]}, ${sticker["--holo-5"]}, ${sticker["--holo-1"]})`,
     backgroundSize: "60px 60px, 200% 200%, 300% 300%",

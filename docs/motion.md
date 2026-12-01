@@ -53,7 +53,7 @@ The landing page's "Scroll to explore" link shimmers by moving its `background-p
 
 ## Holo sticker
 
-`HoloSticker.svelte` is the round sticker on each offer card: holo foil (the stickers' `--holo-*` and `--sticker-iris-*` colours) with glitter, and a pixel icon. It slaps onto the card after the card rises in. While the card is hovered or focused (`cardMarker`) the foil runs through its colours, back and forth so the gradient never wraps, a sheen sweeps across and the glitter twinkles.
+`HoloSticker.svelte` is the round sticker on each offer card: holo foil (the stickers' `--holo-*` and `--sticker-iris-*` colours) with glitter, and a pixel icon. It slaps onto the card after the card rises in. While the card is hovered or focused (`cardMarker`) the foil runs through its colours, back and forth so the gradient never wraps, a sheen sweeps across and the glitter twinkles. The foil is clipped with `clip-path: circle(50%)` as well as its rounded `overflow`: Safari draws the blended sheen and glitter outside a rounded overflow clip, as square corners around the sticker.
 
 ## Roll
 

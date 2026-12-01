@@ -43,6 +43,12 @@ export const entries = pieces.map(
 export type WritingEntry = (typeof entries)[number];
 
 export const cards = projects.map(
-  ({ description: _description, about: _about, blocks: _blocks, footnotes: _footnotes, ...card }) =>
-    card,
+  ({
+    description: _description,
+    about: _about,
+    blocks: _blocks,
+    footnotes: _footnotes,
+    hero: _hero,
+    ...card
+  }) => card,
 );

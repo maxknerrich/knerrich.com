@@ -25,6 +25,7 @@ export const glow = stylex.create({
     zIndex: -1,
     overflow: "clip",
     pointerEvents: "none",
+    contentVisibility: "auto",
   },
   layer: {
     position: "absolute",

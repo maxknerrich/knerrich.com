@@ -39,6 +39,12 @@ The case study hero sinks and its cover rises with `animation-timeline` (`src/ro
 
 `BrandGlow.svelte` behind the case study hero: each glow is a radial gradient fading to transparent, so there's no blur filter, and each is its own `<svg>`, so drifting it moves a layer instead of repainting the hero.
 
+The glow's root has `content-visibility: auto`, so the browser skips it, animations included, while it's off screen. Its drift runs on the compositor, but Chrome still wakes the main thread for every frame of a running animation while the page has `IntersectionObserver` targets, and the scroll reveals keep theirs until they're seen. Without it, the glow at the bottom of the landing page cost a frame of main-thread work 60 times a second from load.
+
+## Shimmer
+
+The landing page's "Scroll to explore" link shimmers by moving its `background-position`, which repaints on the main thread every frame. `pauseOffscreen` (`src/lib/in-view.ts`) pauses it while the link is out of view.
+
 ## Bottom bar
 
 - **Nav keys.** Any page change (the nav, a link, back and forward) swaps the lit key, with a sound. It runs in `onNavigate`, before the new page renders, so the old item gets `nav.releasing`'s delay as it stops being current. The delay is `timing.switchDelayMs` (`tokens.stylex.ts`), read by `--switch-delay` and `presetKey`'s second clack. A transition keeps the delay it started with, so `nav.releasing` is dropped at the old key's `transitionrun`, as soon as its delayed transitions exist. With reduced motion nothing transitions, and the class stays until the next switch, where it does nothing. `BottomBar.svelte` must keep the comparison in `{@const released}`: inline in `stylex.attrs`, Svelte compiles it to `$.strict_equals(…)`, which the StyleX compiler rejects ("Unsupported expression: CallExpression").

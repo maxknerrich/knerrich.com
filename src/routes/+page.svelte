@@ -7,7 +7,7 @@
   import OgImage from "#lib/OgImage.svelte";
   import { homeJsonLd, NAME, SITE } from "#lib/site.ts";
   import TypeIn from "#lib/TypeIn.svelte";
-  import { playInView } from "#lib/in-view.ts";
+  import { pauseOffscreen, playInView } from "#lib/in-view.ts";
   import { easeInOut, followScroll } from "#lib/scroll-follow.ts";
   import Icon from "#lib/icons/Icon.svelte";
   import HoloSticker from "#lib/HoloSticker.svelte";
@@ -205,7 +205,7 @@
         <p data-pin="place" {...stylex.attrs(landing.inline, landing.place, type.secondary)}>Sydney, AU</p>
         <div {...stylex.attrs(landing.inline, landing.heroPlace)}>
           <p {...stylex.attrs(type.secondary)}>Available worldwide</p>
-          <a href="#about" {...stylex.attrs(site.link, landing.shimmer, glass.focus)}
+          <a href="#about" {@attach pauseOffscreen} {...stylex.attrs(site.link, landing.shimmer, glass.focus)}
             >Scroll to explore ↓</a
           >
         </div>

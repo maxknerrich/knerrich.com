@@ -45,3 +45,11 @@ export const playInTurn = (after = 0) =>
     node.style.setProperty("--reveal-delay", `${(onArrival ? after : 0) + order * STAGGER}ms`);
     node.style.setProperty("--play", "running");
   });
+
+export const pauseOffscreen: Attachment<HTMLElement> = (node) => {
+  const observer = new IntersectionObserver(([entry]) => {
+    node.style.animationPlayState = entry?.isIntersecting ? "" : "paused";
+  });
+  observer.observe(node);
+  return () => observer.disconnect();
+};

@@ -102,7 +102,7 @@
 </script>
 
 {#snippet window(name: string, value: number)}
-  {@const done = clock.started && clock.elapsed >= value}
+  {@const done = clock.started && (clock.elapsed >= value || value <= SPINNER_AFTER)}
   {@const pending = clock.started && !done}
   {@const action = row?.action ?? "open"}
   {@const quick = marker !== undefined && value <= marker.value}

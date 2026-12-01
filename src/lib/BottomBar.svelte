@@ -1,9 +1,8 @@
 <script lang="ts">
   import * as stylex from "@stylexjs/stylex";
   import Icon from "#lib/icons/Icon.svelte";
-  import { tick } from "svelte";
+  import { flushSync } from "svelte";
   import { onNavigate } from "$app/navigation";
-  import { prefersReducedMotion } from "svelte/motion";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { EMAIL, MAILTO, SOCIAL } from "#lib/contact.ts";
@@ -33,31 +32,17 @@
   let contactOpen = $state(false);
   let card = $state<HTMLElement>();
   let button = $state<HTMLElement>();
+  let bar = $state<HTMLElement>();
   let origin = $state(0);
   let hoverOpened = false;
   let leaveTimer: ReturnType<typeof setTimeout> | undefined;
   const LEAVE = 250;
 
-  async function shootUp() {
-    if (!card || !button || prefersReducedMotion.current) return;
-    const from = button.getBoundingClientRect();
-    origin = from.left + from.width / 2 - card.getBoundingClientRect().left;
-    await tick();
-    card.animate(
-      [
-        { opacity: 0, scale: "0.3 0.15" },
-        { opacity: 1, offset: 0.4 },
-        { opacity: 1, scale: "1" },
-      ],
-      { duration: 360, easing: "cubic-bezier(0.2, 1.3, 0.35, 1)" },
-    );
-    for (const [index, row] of [...card.querySelectorAll("dl > div")].entries())
-      row.animate([{ opacity: 0, translate: "0 0.5rem" }, { opacity: 1, translate: "0 0" }], {
-        duration: 240,
-        delay: 80 + index * 35,
-        easing: "ease-out",
-        fill: "backwards",
-      });
+  function aim(event: ToggleEvent) {
+    if (event.newState !== "open" || !button || !bar) return;
+    const center = (box: DOMRect) => box.left + box.width / 2;
+    const offset = center(button.getBoundingClientRect()) - center(bar.getBoundingClientRect());
+    flushSync(() => (origin = offset));
   }
 
   function hoverIn(event: PointerEvent) {
@@ -93,7 +78,7 @@
   <Icon name="arrow" style={glass.icon} />
 {/snippet}
 
-<nav aria-label="Main" {...stylex.attrs(nav.bar)}>
+<nav aria-label="Main" bind:this={bar} {...stylex.attrs(nav.bar)}>
   <div {...stylex.attrs(nav.panel)}>
     <ul {...stylex.attrs(nav.list)}>
       {#each pages as { href, label } (href)}
@@ -134,16 +119,16 @@
   bind:this={card}
   onpointerenter={hoverIn}
   onpointerleave={hoverOut}
+  onbeforetoggle={aim}
   ontoggle={(event) => {
     contactOpen = event.newState === "open";
     whoosh(contactOpen);
-    if (contactOpen) void shootUp();
-    else hoverOpened = false;
+    if (!contactOpen) hoverOpened = false;
   }}
   {...stylex.attrs(nav.panel, nav.contact, nav.contactOrigin(origin))}
 >
   <dl {...stylex.attrs(nav.contactList)}>
-    <div {...stylex.attrs(nav.contactRow)}>
+    <div {...stylex.attrs(nav.contactRow, nav.contactRowDelay(0))}>
       <dt {...stylex.attrs(nav.contactLabel)}>
         <Icon name="email" label="Email" style={nav.contactGlyph} />
       </dt>
@@ -156,8 +141,8 @@
         </button>
       </dd>
     </div>
-    {#each SOCIAL as { label, handle, href, icon } (href)}
-      <div {...stylex.attrs(nav.contactRow)}>
+    {#each SOCIAL as { label, handle, href, icon }, i (href)}
+      <div {...stylex.attrs(nav.contactRow, nav.contactRowDelay(i + 1))}>
         <dt {...stylex.attrs(nav.contactLabel)}>
           <Icon name={icon} {label} style={nav.contactGlyph} />
         </dt>

@@ -244,6 +244,8 @@ export const motion = stylex.defineVars({
   "--duration-drift": "7s",
   "--duration-shimmer": "4.5s",
   "--duration-press": "500ms",
+  "--duration-pop": "360ms",
+  "--duration-pop-fade": "144ms",
   "--switch-delay": `${timing.switchDelayMs}ms`,
   "--duration-roll": "450ms",
   "--duration-zoom": "900ms",

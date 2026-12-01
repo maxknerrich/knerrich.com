@@ -119,15 +119,21 @@ export const nav = stylex.create({
     padding: space["--space-8"],
     borderWidth: 0,
     color: color["--text"],
-    opacity: { default: 1, ":not(:popover-open)": 0 },
-    scale: { default: "1", ":not(:popover-open)": "0.3 0.15" },
+    opacity: { default: 1, ":not(:popover-open)": 0, "@starting-style": 0 },
+    scale: { default: "1", ":not(:popover-open)": "0.3 0.15", "@starting-style": "0.3 0.15" },
     transitionProperty: { default: "none", [media.motion]: "opacity, scale, display, overlay" },
     transitionBehavior: "allow-discrete",
-    transitionDuration: motion["--duration-slow"],
-    transitionTimingFunction: "cubic-bezier(0.5, 0, 0.75, 0)",
+    transitionDuration: {
+      default: `${motion["--duration-pop-fade"]}, ${motion["--duration-pop"]}, ${motion["--duration-pop"]}, ${motion["--duration-pop"]}`,
+      ":not(:popover-open)": motion["--duration-slow"],
+    },
+    transitionTimingFunction: {
+      default: "cubic-bezier(0.2, 1.3, 0.35, 1)",
+      ":not(:popover-open)": "cubic-bezier(0.5, 0, 0.75, 0)",
+    },
   },
-  contactOrigin: (x: number) => ({
-    transformOrigin: `${x}px 100%`,
+  contactOrigin: (fromCenter: number) => ({
+    transformOrigin: `calc(50% + ${fromCenter}px) 100%`,
   }),
   contactList: {
     display: "grid",
@@ -145,9 +151,15 @@ export const nav = stylex.create({
     paddingInline: space["--space-12"],
     borderRadius: radius["--radius-md"],
     backgroundColor: { default: "transparent", ":hover": color["--nav-hover"] },
-    transitionProperty: { default: "none", [media.motion]: "background-color" },
-    transitionDuration: motion["--duration-base"],
+    opacity: { default: 1, "@starting-style": 0 },
+    translate: { default: "0 0", "@starting-style": "0 0.5rem" },
+    transitionProperty: { default: "none", [media.motion]: "background-color, opacity, translate" },
+    transitionDuration: `${motion["--duration-base"]}, ${motion["--duration-slow"]}, ${motion["--duration-slow"]}`,
+    transitionTimingFunction: "ease, ease-out, ease-out",
   },
+  contactRowDelay: (index: number) => ({
+    transitionDelay: `0s, ${80 + index * 35}ms, ${80 + index * 35}ms`,
+  }),
   contactLabel: {
     display: "flex",
     color: color["--text-muted"],

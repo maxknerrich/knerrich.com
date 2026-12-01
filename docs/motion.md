@@ -6,7 +6,7 @@ Durations and curves are the `motion` tokens in `src/lib/styles/tokens.stylex.ts
 
 - Every transition and animation sits behind `media.motion` (`tokens.stylex.ts`) and defaults to `none`.
 - Entrances that start hidden and wait for JavaScript to play use `media.entrance` instead, which also needs `scripting: enabled`. Without JavaScript, everything is there.
-- Motion done in JavaScript checks `prefersReducedMotion` from `svelte/motion` itself: `followScroll`, `TypeIn`, the contact card's `shootUp`, `Playback`, `Stepper` autoplay, the stickers.
+- Motion done in JavaScript checks `prefersReducedMotion` from `svelte/motion` itself: `followScroll`, `TypeIn`, `Playback`, `Stepper` autoplay, the stickers.
 - Smooth scrolling (`app.css`) is switched off across page changes in `+layout.svelte`, so a new page doesn't glide to its top.
 
 ## Entrances
@@ -48,7 +48,7 @@ The landing page's "Scroll to explore" link shimmers by moving its `background-p
 ## Bottom bar
 
 - **Nav keys.** Any page change (the nav, a link, back and forward) swaps the lit key, with a sound. It runs in `onNavigate`, before the new page renders, so the old item gets `nav.releasing`'s delay as it stops being current. The delay is `timing.switchDelayMs` (`tokens.stylex.ts`), read by `--switch-delay` and `presetKey`'s second clack. A transition keeps the delay it started with, so `nav.releasing` is dropped at the old key's `transitionrun`, as soon as its delayed transitions exist. With reduced motion nothing transitions, and the class stays until the next switch, where it does nothing. `BottomBar.svelte` must keep the comparison in `{@const released}`: inline in `stylex.attrs`, Svelte compiles it to `$.strict_equals(…)`, which the StyleX compiler rejects ("Unsupported expression: CallExpression").
-- **Contact card.** A popover. Opening is animated in `shootUp`, growing out of the Contact button (its origin is measured from the button). Closing, however it closes, is a CSS transition on `:not(:popover-open)` that shrinks it back. `display` and `overlay` are transitioned with `transition-behavior: allow-discrete`, so it stays shown and in the top layer until the shrink is done.
+- **Contact card.** A popover. Opening and closing are both CSS transitions: it grows from `@starting-style` and shrinks back on `:not(:popover-open)`, and its rows rise in one after another from their own `@starting-style`. Not a JavaScript animation started from `toggle`: that event comes after the card is shown, so the browser could paint it full size or part-way grown before the animation began, and the open stuttered. The origin is the Contact button's offset from the bar's centre (the card and the bar are both centred on the page), measured in `beforetoggle` and written with `flushSync`, so it's set before the card's first frame. `display` and `overlay` are transitioned with `transition-behavior: allow-discrete`, so it stays shown and in the top layer until the shrink is done.
 - **Buttons** use the plain `ease-out`, not `--ease-out`: that one is nearly done after a frame or two.
 
 ## Holo sticker

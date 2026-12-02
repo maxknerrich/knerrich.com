@@ -1,3 +1,4 @@
+import { parseIcon } from "./parse.ts";
 import github from "./github.svg?raw";
 import linkedin from "./linkedin.svg?raw";
 import x from "./x.svg?raw";
@@ -55,7 +56,7 @@ import shift from "./shift.svg?raw";
 import option from "./option.svg?raw";
 import control from "./control.svg?raw";
 
-const sources = {
+export const sources = {
   github,
   linkedin,
   x,
@@ -118,15 +119,4 @@ export type IconName = keyof typeof sources;
 
 export const isIconName = (name: string): name is IconName => Object.hasOwn(sources, name);
 
-const ROOT = /^\s*<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/;
-const ATTRIBUTE = /([\w:-]+)="([^"]*)"/g;
-
-export function glyph(name: IconName) {
-  const [, root = "", inner = ""] = ROOT.exec(sources[name]) ?? [];
-  const attributes = Object.fromEntries(
-    [...root.matchAll(ATTRIBUTE)].flatMap(([, key = "", value = ""]) =>
-      key === "xmlns" ? [] : [[key, value]],
-    ),
-  );
-  return { attributes, inner: inner.trim() };
-}
+export const glyph = (name: IconName) => parseIcon(sources[name]);

@@ -3,6 +3,7 @@
   import type { Attachment } from "svelte/attachments";
   import { on } from "svelte/events";
   import Icon from "#lib/icons/Icon.svelte";
+  import dragHandle from "#lib/icons/drag-handle.svg?raw";
   import { compare } from "./Compare.styles";
   import type { EmbedProps } from "./props";
   import { mediaBlock } from "#lib/styles/media-blocks.ts";
@@ -106,7 +107,7 @@
     />
     <span {...stylex.attrs(compare.divider, compare.at(position), atEnd && compare.dividerAtEnd)}></span>
     <span {...stylex.attrs(mediaBlock.roundControl, compare.handle, compare.at(position))}>
-      <Icon name="dragHandle" style={mediaBlock.icon} />
+      <Icon svg={dragHandle} style={mediaBlock.icon} />
     </span>
   </div>
   {#if caption}

@@ -2,10 +2,26 @@
   import type { SVGAttributes } from "svelte/elements";
   import type { Mark } from "#lib/stickers/cut.ts";
 
-  let { mark, ...props }: { mark: Mark } & SVGAttributes<SVGSVGElement> = $props();
+  let {
+    mark,
+    class: className,
+    style,
+    color,
+    xmlns,
+    "shape-rendering": shapeRendering,
+  }: { mark: Mark } & Pick<SVGAttributes<SVGSVGElement>, "class" | "style" | "color" | "xmlns" | "shape-rendering"> =
+    $props();
 </script>
 
-<svg {...props} viewBox={mark.box.join(" ")} aria-hidden="true">
+<svg
+  {xmlns}
+  class={className}
+  {style}
+  {color}
+  shape-rendering={shapeRendering}
+  viewBox={mark.box.join(" ")}
+  aria-hidden="true"
+>
   {#each mark.paths as { d, paint = "fill" }, index (index)}
     <path
       {d}

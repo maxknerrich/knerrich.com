@@ -43,6 +43,9 @@
   import * as stylex from "@stylexjs/stylex";
   import type { Attachment } from "svelte/attachments";
   import Icon from "#lib/icons/Icon.svelte";
+  import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
+  import pixelReplay from "#lib/icons/pixel-replay.svg?raw";
+  import table from "#lib/icons/table.svg?raw";
   import { step as stepSound, warm } from "#lib/sound.svelte.ts";
   import { code } from "#lib/styles/code.ts";
   import { glass, screenReader, type } from "#lib/styles/shared.ts";
@@ -108,7 +111,7 @@
   {@const quick = marker !== undefined && value <= marker.value}
   <section {...stylex.attrs(timing.window)}>
     <header {...stylex.attrs(timing.head, type.caps)}>
-      <Icon name="pixelLaptop" style={timing.headIcon} /><span {...stylex.attrs(timing.name)}>{name}</span>
+      <Icon svg={pixelLaptop} style={timing.headIcon} /><span {...stylex.attrs(timing.name)}>{name}</span>
       <span {...stylex.attrs(timing.timer, done && quick && timing.instant)}>{ms(Math.min(clock.elapsed, value))}</span>
     </header>
     <div {...stylex.attrs(timing.body)}>
@@ -201,7 +204,7 @@
         onclick={toggle}
         {...stylex.attrs(code.button, showTable && code.on, glass.focus)}
       >
-        <Icon name="table" style={code.icon} />
+        <Icon svg={table} style={code.icon} />
       </button>
     </div>
   </div>
@@ -213,7 +216,7 @@
     <div {...stylex.attrs(stepper.controls, timing.centered)}>
       <div {...stylex.attrs(stepper.pager)}>
         <button type="button" {...stylex.attrs(stepper.button, glass.focus)} onclick={replay} aria-label="Replay at real speed">
-          <Icon name="pixelReplay" style={stepper.icon} />
+          <Icon svg={pixelReplay} style={stepper.icon} />
         </button>
       </div>
     </div>

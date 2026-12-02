@@ -74,6 +74,11 @@
 
 <script lang="ts">
   import Icon from "#lib/icons/Icon.svelte";
+  import pixelNext from "#lib/icons/pixel-next.svg?raw";
+  import pixelPause from "#lib/icons/pixel-pause.svg?raw";
+  import pixelPlay from "#lib/icons/pixel-play.svg?raw";
+  import pixelPrevious from "#lib/icons/pixel-previous.svg?raw";
+  import pixelReplay from "#lib/icons/pixel-replay.svg?raw";
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { on } from "svelte/events";
@@ -170,7 +175,7 @@
       aria-label={stepping.playing ? "Pause" : "Play steps"}
       onclick={() => (stepping.playing ? stepping.pause() : stepping.play())}
     >
-      <Icon name={stepping.playing ? "pixelPause" : "pixelPlay"} style={stepper.icon} />
+      <Icon svg={stepping.playing ? pixelPause : pixelPlay} style={stepper.icon} />
     </button>
     <button
       type="button"
@@ -179,7 +184,7 @@
       disabled={stepping.atStart}
       onclick={() => stepping.go(0)}
     >
-      <Icon name="pixelReplay" style={stepper.icon} />
+      <Icon svg={pixelReplay} style={stepper.icon} />
     </button>
     </div>
     <div {...stylex.attrs(stepper.pager)}>
@@ -190,7 +195,7 @@
         disabled={stepping.atStart && !stepping.playing}
         onclick={() => stepping.go(stepping.atStart ? steps.length - 1 : stepping.index - 1)}
       >
-        <Icon name="pixelPrevious" style={stepper.icon} />
+        <Icon svg={pixelPrevious} style={stepper.icon} />
       </button>
       <p {...stylex.attrs(stepped.counter)} aria-live={stepping.playing ? "off" : "polite"}>
         <span aria-hidden="true">{pad(stepping.index + 1)} / {pad(steps.length)}</span>
@@ -203,7 +208,7 @@
         disabled={stepping.atEnd && !stepping.playing}
         onclick={() => stepping.go(stepping.atEnd ? 0 : stepping.index + 1)}
       >
-        <Icon name="pixelNext" style={stepper.icon} />
+        <Icon svg={pixelNext} style={stepper.icon} />
       </button>
     </div>
   </div>

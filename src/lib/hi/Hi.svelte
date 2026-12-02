@@ -1,8 +1,30 @@
 <script lang="ts">
   import type { Picture } from "@sveltejs/enhanced-img";
-  import { glyph, type IconName } from "#lib/icons/glyphs.ts";
+  import { parseIcon } from "#lib/icons/parse.ts";
+  import arrow from "#lib/icons/arrow.svg?raw";
+  import email from "#lib/icons/email.svg?raw";
+  import github from "#lib/icons/github.svg?raw";
+  import linkedin from "#lib/icons/linkedin.svg?raw";
+  import x from "#lib/icons/x.svg?raw";
+  import rss from "#lib/icons/rss.svg?raw";
+  import linkIcon from "#lib/icons/link.svg?raw";
+  import pixelArchive from "#lib/icons/pixel-archive.svg?raw";
+  import pixelBrush from "#lib/icons/pixel-brush.svg?raw";
+  import pixelCloud from "#lib/icons/pixel-cloud.svg?raw";
+  import pixelDatabase from "#lib/icons/pixel-database.svg?raw";
+  import pixelEye from "#lib/icons/pixel-eye.svg?raw";
+  import pixelGithub from "#lib/icons/pixel-github.svg?raw";
+  import pixelHourglass from "#lib/icons/pixel-hourglass.svg?raw";
+  import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
+  import pixelList from "#lib/icons/pixel-list.svg?raw";
+  import pixelRequests from "#lib/icons/pixel-requests.svg?raw";
+  import pixelSparkle from "#lib/icons/pixel-sparkle.svg?raw";
+  import pixelSpeed from "#lib/icons/pixel-speed.svg?raw";
+  import pixelSync from "#lib/icons/pixel-sync.svg?raw";
+  import pixelUser from "#lib/icons/pixel-user.svg?raw";
+  import pixelZap from "#lib/icons/pixel-zap.svg?raw";
   import { newTab } from "#lib/links.ts";
-  import type { LinkIcon } from "#lib/hi/frontmatter.ts";
+  import type { LinkIcon, SocialIcon } from "#lib/hi/frontmatter.ts";
   import Mark from "#lib/logos/Mark.svelte";
   import OgImage from "#lib/OgImage.svelte";
   import type { Hi } from "#lib/server/hi.ts";
@@ -14,28 +36,38 @@
 
   const title = $derived(`${hi.card.name} · ${hi.card.role}`);
   const description = $derived(`${hi.card.role}. Email, profiles and links.`);
+  const SOCIAL = { email, github, linkedin, x, rss, link: linkIcon } satisfies Record<SocialIcon, string>;
   const PIXEL = {
-    archive: "pixelArchive",
-    brush: "pixelBrush",
-    cloud: "pixelCloud",
-    database: "pixelDatabase",
-    eye: "pixelEye",
-    github: "pixelGithub",
-    hourglass: "pixelHourglass",
-    laptop: "pixelLaptop",
-    list: "pixelList",
-    requests: "pixelRequests",
-    sparkle: "pixelSparkle",
-    speed: "pixelSpeed",
-    sync: "pixelSync",
-    user: "pixelUser",
-    zap: "pixelZap",
-  } as const satisfies Record<Exclude<LinkIcon, "symbol">, IconName>;
+    archive: pixelArchive,
+    brush: pixelBrush,
+    cloud: pixelCloud,
+    database: pixelDatabase,
+    eye: pixelEye,
+    github: pixelGithub,
+    hourglass: pixelHourglass,
+    laptop: pixelLaptop,
+    list: pixelList,
+    requests: pixelRequests,
+    sparkle: pixelSparkle,
+    speed: pixelSpeed,
+    sync: pixelSync,
+    user: pixelUser,
+    zap: pixelZap,
+  } satisfies Record<Exclude<LinkIcon, "symbol">, string>;
 </script>
 
-{#snippet icon(name: IconName, className: string)}
-  {@const svg = glyph(name)}
-  <svg {...svg.attributes} class={className} aria-hidden="true">{@html svg.inner}</svg>
+{#snippet icon(source: string, className: string)}
+  {@const svg = parseIcon(source)}
+  <svg
+    viewBox={svg.attributes.viewBox}
+    fill={svg.attributes.fill}
+    stroke={svg.attributes.stroke}
+    stroke-width={svg.attributes["stroke-width"]}
+    stroke-linecap={svg.linecap}
+    stroke-linejoin={svg.linejoin}
+    shape-rendering={svg.attributes["shape-rendering"]}
+    class={className}
+    aria-hidden="true">{@html svg.inner}</svg>
 {/snippet}
 
 <svelte:head>
@@ -88,9 +120,10 @@
     <nav aria-label="Profiles">
       <ul class="socials" role="list">
         {#each hi.socials as social (social.href)}
+          {@const tab = newTab(social.href)}
           <li>
-            <a class="social" href={social.href} aria-label={social.label} {...newTab(social.href)}>
-              {@render icon(social.icon, "social-icon")}
+            <a class="social" href={social.href} aria-label={social.label} target={tab.target} rel={tab.rel}>
+              {@render icon(SOCIAL[social.icon], "social-icon")}
             </a>
           </li>
         {/each}
@@ -101,8 +134,9 @@
   <nav class="links" aria-label="Links">
     <ul role="list">
       {#each hi.links as link (link.href)}
+        {@const tab = newTab(link.href)}
         <li>
-          <a class="link" href={link.href} {...newTab(link.href)}>
+          <a class="link" href={link.href} target={tab.target} rel={tab.rel}>
             <span class="link-icon">
               {#if link.icon === "symbol"}
                 <Mark mark={symbol} class="link-symbol" />
@@ -115,7 +149,7 @@
                 <span class="link-title">{link.title}</span>
                 {#if link.note}<span class="link-note">{link.note}</span>{/if}
               </span>
-              {@render icon("arrow", "link-arrow")}
+              {@render icon(arrow, "link-arrow")}
             </span>
           </a>
         </li>

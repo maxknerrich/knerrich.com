@@ -30,7 +30,7 @@
           aria-label={actor.name}
         >
           <header {...stylex.attrs(board.head, type.caps)}>
-            <Icon name={actor.icon} style={board.icon} />{actor.name}
+            <Icon svg={actor.icon} style={board.icon} />{actor.name}
             {#if step.from === a}<span {...stylex.attrs(board.meta)}>{step.label}</span>{/if}
           </header>
           <div {...stylex.attrs(board.body)}>

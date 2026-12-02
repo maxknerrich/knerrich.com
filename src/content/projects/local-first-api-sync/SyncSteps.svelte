@@ -84,7 +84,12 @@
 
 <script lang="ts">
   import Icon from "#lib/icons/Icon.svelte";
-  import type { IconName } from "#lib/icons/glyphs.ts";
+  import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
+  import pixelList from "#lib/icons/pixel-list.svg?raw";
+  import pixelDatabase from "#lib/icons/pixel-database.svg?raw";
+  import pixelGithub from "#lib/icons/pixel-github.svg?raw";
+  import pixelSync from "#lib/icons/pixel-sync.svg?raw";
+  import pixelUser from "#lib/icons/pixel-user.svg?raw";
   import Stepper from "#lib/Stepper.svelte";
   import { type } from "#lib/styles/shared.ts";
   import type { StyleXStyles } from "@stylexjs/stylex";
@@ -98,9 +103,9 @@
   const litFor = (field: Field) => (AUTHOR[field] === "someone" ? board.litOther : board.lit);
 </script>
 
-{#snippet head(icon: IconName, label: string, meta?: string, other = false)}
+{#snippet head(icon: string, label: string, meta?: string, other = false)}
   <header {...stylex.attrs(board.head, type.caps)}>
-    <Icon name={icon} style={board.icon} />{label}
+    <Icon svg={icon} style={board.icon} />{label}
     {#if meta}<span {...stylex.attrs(board.meta, other && board.metaOther)}>{meta}</span>{/if}
   </header>
 {/snippet}
@@ -141,25 +146,25 @@
     {@const database = step.flow?.database}
     <div {...stylex.attrs(layout.grid)}>
       <section {...stylex.attrs(board.panel, layout.someone, someone ? board.activeOther : board.idle)} aria-label="Someone else">
-        {@render head("pixelUser", "Someone else", someone ? "edits" : undefined, true)}
+        {@render head(pixelUser, "Someone else", someone ? "edits" : undefined, true)}
         {@render issue(someone ? { title: step.github.title } : {}, someone ? ["title"] : [], index, true)}
       </section>
 
       {@render link(layout.outer, someone, false, index)}
 
       <section {...stylex.attrs(board.panel, layout.github)} aria-label="The issue on GitHub">
-        {@render head("pixelGithub", "GitHub")}
+        {@render head(pixelGithub, "GitHub")}
         {@render issue(step.github, step.lit?.github, index)}
       </section>
 
       {@render link(layout.down, step.flow?.github !== undefined, step.flow?.github === "out" && board.backwards, index, true)}
 
       <div {...stylex.attrs(layout.frame)} aria-hidden="true">
-        <span {...stylex.attrs(layout.label, type.caps)}><Icon name="pixelLaptop" style={board.icon} />This device · the app</span>
+        <span {...stylex.attrs(layout.label, type.caps)}><Icon svg={pixelLaptop} style={board.icon} />This device · the app</span>
       </div>
 
       <section {...stylex.attrs(board.panel, layout.sync, step.sync ? board.active : board.idle)} aria-label="The sync">
-        {@render head("pixelSync", "Sync", step.sync?.label)}
+        {@render head(pixelSync, "Sync", step.sync?.label)}
         {@render issue(step.sync?.issue ?? {}, step.lit?.sync, index)}
       </section>
 
@@ -171,9 +176,9 @@
       )}
 
       <section {...stylex.attrs(board.panel, layout.database)} aria-label="The app's database">
-        {@render head("pixelDatabase", "Database", step.actor === "user" ? "user edits" : undefined)}
+        {@render head(pixelDatabase, "Database", step.actor === "user" ? "user edits" : undefined)}
         {@render issue(step.device, step.lit?.device, index, step.actor === "user")}
-        <p {...stylex.attrs(board.section, type.caps)}><Icon name="pixelList" style={board.icon} />Write-log</p>
+        <p {...stylex.attrs(board.section, type.caps)}><Icon svg={pixelList} style={board.icon} />Write-log</p>
         <div {...stylex.attrs(board.body)}>
           {#each [0, 1, 2] as slot (slot)}
             {@const entry = step.log[slot]}

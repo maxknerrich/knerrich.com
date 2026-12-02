@@ -1,6 +1,8 @@
 <script lang="ts">
   import * as stylex from "@stylexjs/stylex";
   import Icon from "#lib/icons/Icon.svelte";
+  import pixelCopied from "#lib/icons/pixel-copied.svg?raw";
+  import pixelCopy from "#lib/icons/pixel-copy.svg?raw";
   import type { CodeBlock } from "#lib/server/markdown/code.ts";
   import { code } from "#lib/styles/code.ts";
   import { glass, screenReader } from "#lib/styles/shared.ts";
@@ -32,7 +34,7 @@
       onclick={copy}
       {...stylex.attrs(code.button, copied && code.on, glass.focus)}
     >
-      <Icon name={copied ? "pixelCopied" : "pixelCopy"} style={code.icon} />
+      <Icon svg={copied ? pixelCopied : pixelCopy} style={code.icon} />
     </button>
   </div>
   {@html block.html}

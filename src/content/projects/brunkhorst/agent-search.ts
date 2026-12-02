@@ -1,9 +1,11 @@
-import type { IconName } from "#lib/icons/glyphs.ts";
+import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
+import pixelUser from "#lib/icons/pixel-user.svg?raw";
+import pixelZap from "#lib/icons/pixel-zap.svg?raw";
 
-export const actors: { name: string; icon: IconName }[] = [
-  { name: "Visitor", icon: "pixelUser" },
-  { name: "Agent", icon: "pixelZap" },
-  { name: "Website", icon: "pixelLaptop" },
+export const actors: { name: string; icon: string }[] = [
+  { name: "Visitor", icon: pixelUser },
+  { name: "Agent", icon: pixelZap },
+  { name: "Website", icon: pixelLaptop },
 ];
 
 export const label = "How a browser agent searches the cars with the search_cars tool";

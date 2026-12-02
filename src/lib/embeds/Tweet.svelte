@@ -102,6 +102,10 @@
 
 <script lang="ts">
   import Icon from "#lib/icons/Icon.svelte";
+  import likes from "#lib/icons/likes.svg?raw";
+  import play from "#lib/icons/play.svg?raw";
+  import replies from "#lib/icons/replies.svg?raw";
+  import x from "#lib/icons/x.svg?raw";
   import type { EmbedProps, TweetData } from "./props";
   import { glass, screenReader } from "#lib/styles/shared.ts";
 
@@ -115,7 +119,7 @@
 </script>
 
 {#snippet logo()}
-  <Icon name="x" style={tweet.logo} />
+  <Icon svg={x} style={tweet.logo} />
 {/snippet}
 
 <a {href} target="_blank" rel="noopener" {...stylex.attrs(glass.edge, glass.card, glass.focus, tweet.card)}>
@@ -149,17 +153,17 @@
           decoding="async"
         />
         {#if data.media.video}
-          <Icon name="play" style={tweet.play} />
+          <Icon svg={play} style={tweet.play} />
         {/if}
       </span>
     {/if}
     <footer {...stylex.attrs(tweet.meta)}>
       <span {...stylex.attrs(tweet.count)}>
-        <Icon name="replies" style={tweet.icon} />
+        <Icon svg={replies} style={tweet.icon} />
         {count.format(data.replies)}<span {...stylex.attrs(screenReader.only)}> replies</span>
       </span>
       <span {...stylex.attrs(tweet.count)}>
-        <Icon name="likes" style={tweet.icon} />
+        <Icon svg={likes} style={tweet.icon} />
         {count.format(data.likes)}<span {...stylex.attrs(screenReader.only)}> likes</span>
       </span>
       <time {...stylex.attrs(tweet.date)} datetime={data.date}>{day.format(new Date(data.date))}</time>

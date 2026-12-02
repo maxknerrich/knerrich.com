@@ -4,6 +4,7 @@
   import BrandGlow from "#lib/BrandGlow.svelte";
   import Button from "#lib/Button.svelte";
   import Icon from "#lib/icons/Icon.svelte";
+  import back from "#lib/icons/back.svg?raw";
   import PageHead from "#lib/PageHead.svelte";
   import Prose from "#lib/Prose.svelte";
   import { article, glass, reveal, site, type } from "#lib/styles/shared.ts";
@@ -32,7 +33,7 @@
       <BrandGlow />
       <div {...stylex.attrs(caseStudy.heroContent)}>
         <nav aria-label="Back to selected work" {...stylex.attrs(caseStudy.back, type.small, type.secondary)}>
-          <a href={backHref} {...stylex.attrs(site.link, site.backLink, glass.focus, rollMarker)}><Icon name="back" style={site.backIcon} /><Roll>Selected work</Roll></a>
+          <a href={backHref} {...stylex.attrs(site.link, site.backLink, glass.focus, rollMarker)}><Icon svg={back} style={site.backIcon} /><Roll>Selected work</Roll></a>
         </nav>
         <h1 id="project-title" {...stylex.attrs(caseStudy.title, type.display, reveal.focus)}>
           {project.title}
@@ -80,6 +81,6 @@
     </div>
   </article>
   <footer {...stylex.attrs(article.column, article.footer, project.footnotes && article.footerAfterNotes, type.small, type.secondary)}>
-    <a href={backHref} {...stylex.attrs(site.link, site.backLink, glass.focus, rollMarker)}><Icon name="back" style={site.backIcon} /><Roll>Selected work</Roll></a>
+    <a href={backHref} {...stylex.attrs(site.link, site.backLink, glass.focus, rollMarker)}><Icon svg={back} style={site.backIcon} /><Roll>Selected work</Roll></a>
   </footer>
 </main>

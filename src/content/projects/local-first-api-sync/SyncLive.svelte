@@ -19,7 +19,11 @@
   import * as stylex from "@stylexjs/stylex";
   import type { Attachment } from "svelte/attachments";
   import Icon from "#lib/icons/Icon.svelte";
-  import type { IconName } from "#lib/icons/glyphs.ts";
+  import pixelList from "#lib/icons/pixel-list.svg?raw";
+  import pixelDatabase from "#lib/icons/pixel-database.svg?raw";
+  import pixelGithub from "#lib/icons/pixel-github.svg?raw";
+  import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
+  import pixelSync from "#lib/icons/pixel-sync.svg?raw";
   import Playback from "#lib/Playback.svelte";
   import { type } from "#lib/styles/shared.ts";
   import type { EmbedProps } from "#lib/embeds/props.ts";
@@ -78,9 +82,9 @@
   const syncSteps = ["pull", "sort", "merge", "push"];
 </script>
 
-{#snippet head(icon: IconName, label: string, meta?: string)}
+{#snippet head(icon: string, label: string, meta?: string)}
   <header {...stylex.attrs(board.head, type.caps)}>
-    <Icon name={icon} style={board.icon} />{label}
+    <Icon svg={icon} style={board.icon} />{label}
     {#if meta}<span {...stylex.attrs(board.meta)}>{meta}</span>{/if}
   </header>
 {/snippet}
@@ -109,7 +113,7 @@
     aria-label="The app writes to its own database, and each write is logged there too. The sync layer pulls from the API, sorts and merges the changes, pushes them, applies them to the database and clears the log, again and again"
   >
     <section {...stylex.attrs(board.panel)}>
-      {@render head("pixelLaptop", "App")}
+      {@render head(pixelLaptop, "App")}
       <div {...stylex.attrs(board.body)}>
         {#each app as action, i (action)}
           {@render row(action.split(" ")[0] ?? "", action.split(" ")[1] ?? "", between(at.writes[i]?.[0] ?? 0, at.writes[i]?.[1] ?? 0))}
@@ -118,11 +122,11 @@
     </section>
     {@render link([...at.writes], at.writes.map((window) => travel(window)))}
     <section {...stylex.attrs(board.panel)}>
-      {@render head("pixelDatabase", "Database")}
+      {@render head(pixelDatabase, "Database")}
       <div {...stylex.attrs(board.body)}>
         {@render row("table", "issues", between(at.writes[0][1], at.apply[1]))}
       </div>
-      <p {...stylex.attrs(board.section, type.caps)}><Icon name="pixelList" style={board.icon} />Write-log</p>
+      <p {...stylex.attrs(board.section, type.caps)}><Icon svg={pixelList} style={board.icon} />Write-log</p>
       <div {...stylex.attrs(board.body)}>
         {#each at.writes as window, i (i)}
           {@render row(`#${i + 1}`, app[i]?.split(" ")[1] ?? "", between(window[1], at.cleared))}
@@ -131,7 +135,7 @@
     </section>
     {@render link([at.pull, at.apply], [travel([at.pull[0], at.pull[1]]), travel(at.apply, true)])}
     <section {...stylex.attrs(board.panel)}>
-      {@render head("pixelSync", "Sync layer")}
+      {@render head(pixelSync, "Sync layer")}
       <div {...stylex.attrs(board.body)}>
         {#each syncSteps as name, i (name)}
           {@render row(String(i + 1).padStart(2, "0"), name, between(at.sync[i] ?? 0, at.sync[i + 1] ?? 0))}
@@ -140,7 +144,7 @@
     </section>
     {@render link([at.pull, at.push], [travel(at.pull, true), travel(at.push)])}
     <section {...stylex.attrs(board.panel)}>
-      {@render head("pixelGithub", "GitHub API")}
+      {@render head(pixelGithub, "GitHub API")}
       <div {...stylex.attrs(board.body)}>
         {@render row("GET", "/issues?since", between(at.pull[0] - 0.02, at.pull[1]))}
         {@render row("PATCH", "/issues/7", between(at.push[1], at.push[1] + 0.1))}

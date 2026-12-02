@@ -72,6 +72,8 @@
 
 <script lang="ts">
   import Icon from "#lib/icons/Icon.svelte";
+  import pixelPause from "#lib/icons/pixel-pause.svg?raw";
+  import pixelPlay from "#lib/icons/pixel-play.svg?raw";
   import { glass } from "#lib/styles/shared.ts";
   import { mediaBlock } from "#lib/styles/media-blocks.ts";
   import type { EmbedProps } from "./props";
@@ -105,7 +107,7 @@
         aria-label={loop.playing ? "Pause video" : "Play video"}
         onclick={() => loop.toggle()}
       >
-        <Icon name={loop.playing ? "pixelPause" : "pixelPlay"} style={mediaBlock.icon} />
+        <Icon svg={loop.playing ? pixelPause : pixelPlay} style={mediaBlock.icon} />
       </button>
     {/if}
   </div>

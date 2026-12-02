@@ -1,6 +1,8 @@
 <script lang="ts">
   import * as stylex from "@stylexjs/stylex";
   import Icon from "#lib/icons/Icon.svelte";
+  import arrowIcon from "#lib/icons/arrow.svg?raw";
+  import email from "#lib/icons/email.svg?raw";
   import { flushSync } from "svelte";
   import { onNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
@@ -75,7 +77,7 @@
 </script>
 
 {#snippet arrow()}
-  <Icon name="arrow" style={glass.icon} />
+  <Icon svg={arrowIcon} style={glass.icon} />
 {/snippet}
 
 <nav aria-label="Main" bind:this={bar} {...stylex.attrs(nav.bar)}>
@@ -130,7 +132,7 @@
   <dl {...stylex.attrs(nav.contactList)}>
     <div {...stylex.attrs(nav.contactRow, nav.contactRowDelay(0))}>
       <dt {...stylex.attrs(nav.contactLabel)}>
-        <Icon name="email" label="Email" style={nav.contactGlyph} />
+        <Icon svg={email} label="Email" style={nav.contactGlyph} />
       </dt>
       <dd {...stylex.attrs(nav.contactValue)}>
         <a href={MAILTO} {...stylex.attrs(nav.contactLink, glass.focus, rollMarker)}><Roll>{EMAIL}</Roll></a>
@@ -142,12 +144,13 @@
       </dd>
     </div>
     {#each SOCIAL as { label, handle, href, icon }, i (href)}
+      {@const tab = newTab(href)}
       <div {...stylex.attrs(nav.contactRow, nav.contactRowDelay(i + 1))}>
         <dt {...stylex.attrs(nav.contactLabel)}>
-          <Icon name={icon} {label} style={nav.contactGlyph} />
+          <Icon svg={icon} {label} style={nav.contactGlyph} />
         </dt>
         <dd {...stylex.attrs(nav.contactValue)}>
-          <a {href} {...newTab(href)} {...stylex.attrs(nav.contactLink, nav.contactStretch, glass.focus, rollMarker)}><Roll>{handle}</Roll></a>
+          <a {href} target={tab.target} rel={tab.rel} {...stylex.attrs(nav.contactLink, nav.contactStretch, glass.focus, rollMarker)}><Roll>{handle}</Roll></a>
         </dd>
         <dd {...stylex.attrs(nav.contactAction)}>{@render arrow()}</dd>
       </div>

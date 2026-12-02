@@ -136,6 +136,7 @@
   import { prefersReducedMotion } from "svelte/motion";
   import { MediaQuery, SvelteSet } from "svelte/reactivity";
   import Icon from "#lib/icons/Icon.svelte";
+  import cross from "#lib/icons/cross.svg?raw";
   import LogoMark from "#lib/logos/Mark.svelte";
   import {
     FLAT,
@@ -203,12 +204,25 @@
   const FALL_AFTER = 1300;
   const FALL_STAGGER = 120;
   const FALL_ON_SCROLL = 500;
+  const MOUNT_BATCH = 1;
+  const SHELF_BATCH = 3;
+  const SHELF_ORDER = new Map(
+    CHAPTERS.flatMap(([chapter]) => STICKERS.filter((s) => s.chapter === chapter)).map(({ label }, index) => [label, index]),
+  );
 
   let layer = $state<HTMLElement>();
   let drawer = $state<HTMLElement>();
   let open = $state(false);
-  let shelved = $state(false);
-  const shelve = () => (shelved = true);
+  let mounted = $state(0);
+  let settled = $state(false);
+  let shelved = $state(0);
+  const shelve = () => (shelved = STICKERS.length);
+  function shelveSlowly() {
+    if (shelved >= STICKERS.length) return;
+    shelved += SHELF_BATCH;
+    whenIdle(shelveSlowly);
+  }
+  const nextFrame = () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
   let near = $state(false);
   let peeking = $state(false);
   let cover = $state<HTMLElement>();
@@ -324,16 +338,24 @@
       for (const item of items) if (!item.moved && item.phase === "flat") place(item);
     };
     const page = new ResizeObserver(resized);
-    const waited = performance.now() - hydrated;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    void tick()
-      .then(() => document.fonts.ready)
-      .then(() => {
-        scatter();
-        const landed = fallIn(waited);
-        if (layer) page.observe(layer);
-        timer = setTimeout(() => whenIdle(shelve), landed);
-      });
+    let gone = false;
+    void (async () => {
+      for (let next = MOUNT_BATCH; ; next += MOUNT_BATCH) {
+        await nextFrame();
+        if (gone) return;
+        mounted = next;
+        if (next >= STICKERS.length) break;
+      }
+      await document.fonts.ready;
+      await nextFrame();
+      if (gone) return;
+      scatter();
+      settled = true;
+      const landed = fallIn(performance.now() - hydrated);
+      if (layer) page.observe(layer);
+      timer = setTimeout(() => whenIdle(shelveSlowly), landed);
+    })();
 
     const scrolled = () => {
       layerRect = undefined;
@@ -352,6 +374,7 @@
     addEventListener("blur", blurred);
     addEventListener("wheel", wheeled, { passive: false });
     return () => {
+      gone = true;
       unlight();
       removeEventListener("resize", resized);
       removeEventListener("scroll", scrolled);
@@ -1138,8 +1161,8 @@
 {/snippet}
 
   <div bind:this={layer} aria-hidden="true" data-stickers {...stylex.attrs(stickers.layer, lifting && stickers.lifting)}>
-    {#each items as item (item.label)}
-      {#if !item.inBook}
+    {#each items as item, index (item.label)}
+      {#if !item.inBook && index < mounted}
         {@render sticker(item)}
       {/if}
     {/each}
@@ -1181,13 +1204,13 @@
           {items.filter((item) => item.inBook).length}/{items.length}
         </span>
         <span {...stylex.attrs(stickers.bookActions)}>
-          <button type="button" tabindex="-1" onclick={() => moveAll(false)} {...stylex.attrs(stickers.bookAction)}>
+          <button type="button" tabindex="-1" onclick={() => moveAll(false)} disabled={!settled} {...stylex.attrs(stickers.bookAction)}>
             All on page
           </button>
-          <button type="button" tabindex="-1" onclick={() => moveAll(true)} {...stylex.attrs(stickers.bookAction)}>
+          <button type="button" tabindex="-1" onclick={() => moveAll(true)} disabled={!settled} {...stylex.attrs(stickers.bookAction)}>
             All in book
           </button>
-          <button type="button" tabindex="-1" onclick={reset} {...stylex.attrs(stickers.bookAction)}>Reset</button>
+          <button type="button" tabindex="-1" onclick={reset} disabled={!settled} {...stylex.attrs(stickers.bookAction)}>Reset</button>
         </span>
         <button
           type="button"
@@ -1196,7 +1219,7 @@
           onclick={() => (open = false)}
           {...stylex.attrs(stickers.bookAction, stickers.bookIconAction)}
         >
-          <Icon name="cross" style={stickers.bookIcon} />
+          <Icon svg={cross} style={stickers.bookIcon} />
         </button>
       </header>
       {#if shelved}
@@ -1205,7 +1228,7 @@
             <section {...stylex.attrs(stickers.chapter)}>
               <h2 {...stylex.attrs(stickers.chapterTitle)}>{title}</h2>
               <ul {...stylex.attrs(stickers.chapterRow)}>
-                {#each items.filter((item) => item.chapter === chapter) as item (item.label)}
+                {#each items.filter((item) => item.chapter === chapter && (SHELF_ORDER.get(item.label) ?? 0) < shelved) as item (item.label)}
                 {@const frame = frameOf(item)}
                 <li {...stylex.attrs(stickers.slot)}>
                   <span {...stylex.attrs(stickers.slotFrame, stickers.frame(frame.width, frame.aspect))}>

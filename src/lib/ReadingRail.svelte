@@ -2,6 +2,7 @@
   import * as stylex from "@stylexjs/stylex";
   import type { Attachment } from "svelte/attachments";
   import Icon from "#lib/icons/Icon.svelte";
+  import pixelExpand from "#lib/icons/pixel-expand.svg?raw";
   import { rail } from "#lib/ReadingRail.styles.ts";
   import { glass, reveal, site } from "#lib/styles/shared.ts";
 
@@ -98,7 +99,7 @@
     <summary {...stylex.attrs(rail.summary, glass.focus)}>
       <span {...stylex.attrs(rail.summaryLabel)}>{current?.label}</span>
       <span {...stylex.attrs(rail.summaryTime)}>{time}</span>
-      <Icon name="pixelExpand" style={[rail.chevron, barOpen && rail.chevronOpen]} />
+      <Icon svg={pixelExpand} style={[rail.chevron, barOpen && rail.chevronOpen]} />
     </summary>
     <div {...stylex.attrs(rail.panel)}>
       {@render contents(true)}

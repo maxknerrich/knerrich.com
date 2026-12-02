@@ -5,6 +5,7 @@
 
   const shell = stylex.create({
     root: {
+      position: 'relative',
       isolation: 'isolate',
       display: 'flex',
       flexDirection: 'column',
@@ -13,7 +14,6 @@
       fontWeight: 500,
     },
     page: {
-      position: 'relative',
       display: 'flex',
       flexDirection: 'column',
       flexGrow: 1,

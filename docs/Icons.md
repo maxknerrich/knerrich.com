@@ -1,8 +1,10 @@
 ## Icons
 
-Every icon is an `.svg` file in `src/lib/icons/`, and every plain logo (Porsche, tldraw, lw.works, the Knerrich wordmark) one in `src/lib/logos/`. There are no icon packages: the files are copied in. `src/lib/icons/glyphs.ts` imports each one by name as text (`?raw`), so `IconName` is checked, and the build inlines it into the page.
+Every icon is an `.svg` file in `src/lib/icons/`, and every plain logo (Porsche, tldraw, lw.works, the Knerrich wordmark) one in `src/lib/logos/`. There are no icon packages: the files are copied in. A component imports the files it draws as text (`import arrow from "#lib/icons/arrow.svg?raw"`), so a page's JavaScript carries only the icons that page can show. One module importing them all put every icon, about 10 KB compressed, in the JavaScript of every page.
 
-- In Svelte: `<Icon name="copy" style={code.icon} />` (`src/lib/icons/Icon.svelte`). It takes the file's root attributes (`viewBox`, `fill`, `stroke`…) and draws its contents, and is hidden from screen readers unless given a `label`, as the logos are. Its size comes from `style`.
+`src/lib/icons/glyphs.ts` still names every icon, for the places that pick one by name from Markdown: the server's Markdown (`iconHtml`) and the `cards` block's `icon`. Its names are checked as `IconName`. Only the `cards` block loads it in the browser, and only on a page that has one.
+
+- In Svelte: `<Icon svg={pixelCopy} style={code.icon} />` (`src/lib/icons/Icon.svelte`), with `pixelCopy` imported from `#lib/icons/pixel-copy.svg?raw`. It takes these root attributes from the file: `viewBox`, `fill`, `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` and `shape-rendering`; any other attribute on the root is dropped, so put it on the shapes inside. It draws the file's contents, and is hidden from screen readers unless given a `label`, as the logos are. Its size comes from `style`, which takes static styles only (`StaticStyles`): `Icon` sets just their class, without a spread, so that the many icons on a page hydrate quickly.
 - In Markdown rendered on the server (note icons, heading links): `iconHtml(name)` in `src/lib/server/markdown/html.ts`.
 
 A file paints with `currentColor`, set on its root (`fill`, or `stroke` for a drawn icon like `table.svg`), so it takes the text colour.
@@ -19,9 +21,9 @@ Licences are in `static/licenses/`.
 ### Adding an icon
 
 1. Find it in the right set (for Phosphor, the Regular weight) and save its SVG in `src/lib/icons/`. `https://api.iconify.design/ph/<name>.svg` or `https://api.iconify.design/pixelarticons/<name>.svg` gives the bare SVG. Set `fill="currentColor"` on its root.
-2. Import it in `glyphs.ts` and add it to `sources`.
-3. Use it by name.
+2. Shrink it with SVGO: `npx svgo@4 --multipass -p <digits> <file>`, with enough digits that rounding stays under about 1/4000 of the `viewBox` (2 for Phosphor's 256, 3 for Pixelarticons' 24). Logos and the stickers' colour files go through it the same way. Compare it with the original at a large size before keeping it.
+3. Import it where it's drawn and pass it as `svg`. Add it to `glyphs.ts` as well if Markdown should be able to name it.
 
 ### Why inline
 
-The shapes are in the HTML. A sprite file (`<use href="/icons.svg#…">`) would cache them across pages, but it loads after the page, so icons would pop in on a first visit. Moving them into the stylesheet as CSS `d: path(…)` would avoid that, but Safari parses the property without drawing it (still the case in Safari 27, though WebKit is working on it), and `@supports` can't tell. Until Safari draws it, inline is the only version that works everywhere without JavaScript and without a pop-in. When it does, only `Icon.svelte`, `iconHtml` and `glyphs.ts` need to change.
+The shapes are in the HTML. A sprite file (`<use href="/icons.svg#…">`) would cache them across pages, but it loads after the page, so icons would pop in on a first visit. Moving them into the stylesheet as CSS `d: path(…)` would avoid that, but Safari parses the property without drawing it (still the case in Safari 27, though WebKit is working on it), and `@supports` can't tell. Until Safari draws it, inline is the only version that works everywhere without JavaScript and without a pop-in. When it does, only `Icon.svelte`, `parse.ts` and `iconHtml` need to change.

@@ -73,6 +73,10 @@
 
 <script lang="ts">
   import Icon from "#lib/icons/Icon.svelte";
+  import knerrich from "#lib/logos/knerrich.svg?raw";
+  import rss from "#lib/icons/rss.svg?raw";
+  import soundOff from "#lib/icons/sound-off.svg?raw";
+  import soundOn from "#lib/icons/sound-on.svg?raw";
   import { resolve } from "$app/paths";
   import { SOCIAL } from "#lib/contact.ts";
   import { newTab } from "#lib/links.ts";
@@ -85,7 +89,7 @@
     { label: "Work", href: resolve("/") },
     { label: "Writing", href: resolve("/writing") },
   ];
-  const FEED = { label: "RSS feed", href: "/rss.xml", icon: "rss" } as const;
+  const FEED = { label: "RSS feed", href: "/rss.xml", icon: rss } as const;
 
   function toggleSound() {
     soundSetting.toggle();
@@ -98,7 +102,7 @@
 <footer {...stylex.attrs(footer.root)}>
   <div {...stylex.attrs(site.content, footer.top)}>
     <div {...stylex.attrs(footer.sign)}>
-      <Icon name="knerrich" style={footer.wordmark} />
+      <Icon svg={knerrich} style={footer.wordmark} />
       <p {...stylex.attrs(type.small, type.muted)}>© {year} Max Knerrich</p>
       <a href="#main" {...stylex.attrs(footer.link, type.small, glass.focus, rollMarker)}><Roll>Back to top ↑</Roll></a>
     </div>
@@ -111,9 +115,10 @@
       </ul>
       <ul {...stylex.attrs(site.plainList, footer.icons)}>
         {#each [...SOCIAL, FEED] as { label, href, icon } (href)}
+          {@const tab = newTab(href)}
           <li>
-            <a {href} {...newTab(href)} aria-label={label} title={label} {...stylex.attrs(footer.link, footer.icon, glass.focus)}>
-              <Icon name={icon} style={footer.glyph} />
+            <a {href} target={tab.target} rel={tab.rel} aria-label={label} title={label} {...stylex.attrs(footer.link, footer.icon, glass.focus)}>
+              <Icon svg={icon} style={footer.glyph} />
             </a>
           </li>
         {/each}
@@ -126,7 +131,7 @@
             onclick={toggleSound}
             {...stylex.attrs(footer.link, footer.icon, glass.focus)}
           >
-            <Icon name={soundSetting.quiet ? "soundOff" : "soundOn"} style={footer.glyph} />
+            <Icon svg={soundSetting.quiet ? soundOff : soundOn} style={footer.glyph} />
           </button>
         </li>
       </ul>

@@ -81,7 +81,7 @@
 
 <script lang="ts">
   import Icon from "#lib/icons/Icon.svelte";
-  import { isIconName } from "#lib/icons/glyphs.ts";
+  import { isIconName, sources } from "#lib/icons/glyphs.ts";
   import { glass } from "#lib/styles/shared.ts";
   import type { EmbedProps } from "./props";
 
@@ -92,7 +92,7 @@
   {#each items as { title, text, icon, wide } (title)}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <li tabindex={text ? 0 : undefined} {...stylex.attrs(cards.tile, wide && cards.wide, glass.focus, tileMarker)}>
-      {#if icon && isIconName(icon)}<span {...stylex.attrs(cards.mark)}><Icon name={icon} style={cards.icon} /></span>{/if}
+      {#if icon && isIconName(icon)}<span {...stylex.attrs(cards.mark)}><Icon svg={sources[icon]} style={cards.icon} /></span>{/if}
       <p {...stylex.attrs(cards.title)}>{title}</p>
       {#if text}
         <p {...stylex.attrs(cards.text)}>{text}</p>

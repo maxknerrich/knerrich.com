@@ -6,6 +6,7 @@ import stylex from "@stylexjs/unplugin";
 import { defineConfig } from "vite-plus";
 import { contentMedia } from "./tools/content-media.ts";
 import { hiPrint } from "./tools/hi-print.ts";
+import { stylexAttrs } from "./tools/stylex-attrs.ts";
 
 export default defineConfig({
   server: { host: "0.0.0.0" },
@@ -47,7 +48,7 @@ export default defineConfig({
     hiPrint(),
     enhancedImages(),
     sveltekit({
-      preprocess: vitePreprocess(),
+      preprocess: [stylexAttrs(), vitePreprocess()],
       adapter: adapter(),
       paths: { relative: false },
       version: { name: process.env.CF_PAGES_COMMIT_SHA },

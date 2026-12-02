@@ -1,6 +1,8 @@
 <script lang="ts">
   import * as stylex from "@stylexjs/stylex";
   import Icon from "#lib/icons/Icon.svelte";
+  import pixelSpeed from "#lib/icons/pixel-speed.svg?raw";
+  import table from "#lib/icons/table.svg?raw";
   import { playInView } from "#lib/in-view.ts";
   import { step as stepSound, warm } from "#lib/sound.svelte.ts";
   import { board } from "#lib/styles/board.ts";
@@ -81,7 +83,7 @@
       <div {...stylex.attrs(timing.layer, chart.panels(series.length), showTable && timing.away)} aria-hidden="true">
         {#each series as name, s (name)}
           <section {...stylex.attrs(board.panel, isPoint(s) && board.active)}>
-            <header {...stylex.attrs(board.head, type.caps)}><Icon name="pixelSpeed" style={board.icon} />{name}</header>
+            <header {...stylex.attrs(board.head, type.caps)}><Icon svg={pixelSpeed} style={board.icon} />{name}</header>
             <div {...stylex.attrs(board.body, chart.body)}>
               {#each rows as row, r (row.label)}
                 {@const value = row.values[s] ?? 0}
@@ -114,7 +116,7 @@
         onclick={toggle}
         {...stylex.attrs(code.button, showTable && code.on, glass.focus)}
       >
-        <Icon name="table" style={code.icon} />
+        <Icon svg={table} style={code.icon} />
       </button>
     </div>
   </div>

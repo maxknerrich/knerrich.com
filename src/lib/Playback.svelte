@@ -68,6 +68,9 @@
 
 <script lang="ts">
   import Icon from "#lib/icons/Icon.svelte";
+  import pixelPause from "#lib/icons/pixel-pause.svg?raw";
+  import pixelPlay from "#lib/icons/pixel-play.svg?raw";
+  import pixelReplay from "#lib/icons/pixel-replay.svg?raw";
   import type { Snippet } from "svelte";
   import { glass, type } from "#lib/styles/shared.ts";
   import { stepper } from "#lib/styles/stepper.ts";
@@ -109,7 +112,7 @@
         aria-label={playing ? "Pause" : player.state === "finished" ? "Play again" : "Play"}
         onclick={() => player.toggle()}
       >
-        <Icon name={playing ? "pixelPause" : "pixelPlay"} style={stepper.icon} />
+        <Icon svg={playing ? pixelPause : pixelPlay} style={stepper.icon} />
       </button>
       <button
         type="button"
@@ -117,7 +120,7 @@
         aria-label="Start over"
         onclick={() => player.restart()}
       >
-        <Icon name="pixelReplay" style={stepper.icon} />
+        <Icon svg={pixelReplay} style={stepper.icon} />
       </button>
       </div>
     </div>

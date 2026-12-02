@@ -10,6 +10,11 @@
   import { pauseOffscreen, playInView } from "#lib/in-view.ts";
   import { easeInOut, followScroll } from "#lib/scroll-follow.ts";
   import Icon from "#lib/icons/Icon.svelte";
+  import arrow from "#lib/icons/arrow.svg?raw";
+  import lwWorks from "#lib/logos/lw-works.svg?raw";
+  import pixelCopied from "#lib/icons/pixel-copied.svg?raw";
+  import porsche from "#lib/logos/porsche.svg?raw";
+  import tldraw from "#lib/logos/tldraw.svg?raw";
   import type { Attachment } from "svelte/attachments";
   import { glass, reveal, scroll, site, type } from "#lib/styles/shared.ts";
   import { cardMarker, rollMarker } from "#lib/styles/tokens.stylex.ts";
@@ -234,13 +239,13 @@
       {...stylex.attrs(site.plainList, landing.inline, landing.logos, landing.trusted, type.secondary, scroll.reveal)}
     >
       <li {...stylex.attrs(landing.logoItem)}>
-        <Icon name="tldraw" label="tldraw" style={landing.trustedLogo} />
+        <Icon svg={tldraw} label="tldraw" style={landing.trustedLogo} />
       </li>
       <li {...stylex.attrs(landing.logoItem)}>
-        <Icon name="lwWorks" label="lw.works" style={landing.trustedLogo} />
+        <Icon svg={lwWorks} label="lw.works" style={landing.trustedLogo} />
       </li>
       <li {...stylex.attrs(landing.logoItem)}>
-        <Icon name="porsche" label="Porsche" style={[landing.trustedLogo, landing.porscheLogo]} />
+        <Icon svg={porsche} label="Porsche" style={[landing.trustedLogo, landing.porscheLogo]} />
       </li>
     </ul>
   </section>
@@ -350,13 +355,13 @@
             <ul {...stylex.attrs(site.plainList, landing.points)}>
               {#each offer.points as point (point.text)}
                 <li {...stylex.attrs(landing.point, type.body, type.secondary)}>
-                  <Icon name="pixelCopied" style={landing.check} />
+                  <Icon svg={pixelCopied} style={landing.check} />
                   <span>{#if point.term}<span {...stylex.attrs(landing.term)}>{point.term}:</span>{" "}{/if}{point.text}</span>
                 </li>
               {/each}
             </ul>
             <span id={`offer-${offer.id}-action`} {...stylex.attrs(landing.offerAction, type.body)}>
-              <Icon name="arrow" style={glass.icon} />
+              <Icon svg={arrow} style={glass.icon} />
               <Roll hover={EMAIL}>Contact me</Roll>
             </span>
           </a>

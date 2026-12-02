@@ -106,6 +106,8 @@
 <script lang="ts">
   import type { Attachment } from "svelte/attachments";
   import Icon from "#lib/icons/Icon.svelte";
+  import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
+  import pixelList from "#lib/icons/pixel-list.svg?raw";
   import Playback from "#lib/Playback.svelte";
   import { board } from "#lib/styles/board.ts";
   import { type } from "#lib/styles/shared.ts";
@@ -131,7 +133,7 @@
     aria-label="A used Dacia Duster's page, and the structured data it carries: a car and a product, Dacia Duster TCe 140, 11,995 km, petrol, 21,290 euros, sold by Autohaus Brunkhorst Bremervörde"
   >
     <section {...stylex.attrs(board.panel)}>
-      <header {...stylex.attrs(board.head, type.caps)}><Icon name="pixelLaptop" style={board.icon} />Car page</header>
+      <header {...stylex.attrs(board.head, type.caps)}><Icon svg={pixelLaptop} style={board.icon} />Car page</header>
       <div {...stylex.attrs(board.body)}>
         {#each fields as [key, value], at (key)}
           <div {...stylex.attrs(board.field, board.stack)}>
@@ -150,7 +152,7 @@
     </span>
     <section {...stylex.attrs(board.panel, scene.code)}>
       <header {...stylex.attrs(board.head, type.caps)}>
-        <Icon name="pixelList" style={board.icon} />JSON-LD<span {...stylex.attrs(board.meta)}>schema.org</span>
+        <Icon svg={pixelList} style={board.icon} />JSON-LD<span {...stylex.attrs(board.meta)}>schema.org</span>
       </header>
       <div {...stylex.attrs(scene.lines)}>
         {#each data as [line, at], i (i)}

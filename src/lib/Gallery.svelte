@@ -71,6 +71,9 @@
 
 <script lang="ts">
   import Icon from "#lib/icons/Icon.svelte";
+  import close from "#lib/icons/close.svg?raw";
+  import next from "#lib/icons/next.svg?raw";
+  import previous from "#lib/icons/previous.svg?raw";
   import { mediaBlock } from "#lib/styles/media-blocks.ts";
   import { glass } from "#lib/styles/shared.ts";
 
@@ -110,7 +113,7 @@
         aria-label="Close"
         onclick={() => gallery.dialog?.close()}
       >
-        <Icon name="close" style={mediaBlock.icon} />
+        <Icon svg={close} style={mediaBlock.icon} />
       </button>
     </header>
 
@@ -130,7 +133,7 @@
           aria-label="Previous image"
           onclick={() => gallery.step(-1)}
         >
-          <Icon name="previous" style={mediaBlock.icon} />
+          <Icon svg={previous} style={mediaBlock.icon} />
         </button>
         <button
           type="button"
@@ -138,7 +141,7 @@
           aria-label="Next image"
           onclick={() => gallery.step(1)}
         >
-          <Icon name="next" style={mediaBlock.icon} />
+          <Icon svg={next} style={mediaBlock.icon} />
         </button>
       {/if}
     </figure>

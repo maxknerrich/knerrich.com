@@ -177,6 +177,8 @@
 <script lang="ts">
   import type { Attachment } from "svelte/attachments";
   import Icon from "#lib/icons/Icon.svelte";
+  import pixelGithub from "#lib/icons/pixel-github.svg?raw";
+  import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
   import Playback from "#lib/Playback.svelte";
   import { type } from "#lib/styles/shared.ts";
   import { board } from "#lib/styles/board.ts";
@@ -258,7 +260,7 @@
 
 {#snippet app(name: string, batched: boolean)}
   <section {...stylex.attrs(board.panel)}>
-    <header {...stylex.attrs(board.head, type.caps)}><Icon name="pixelLaptop" style={lanes.icon} />{name}</header>
+    <header {...stylex.attrs(board.head, type.caps)}><Icon svg={pixelLaptop} style={lanes.icon} />{name}</header>
     <div {...stylex.attrs(board.body)}>
       <div {...stylex.attrs(board.field)}>
         <span {...stylex.attrs(board.key)}>edits</span>
@@ -295,7 +297,7 @@
       aria-label="{scene.edits.length} edits to one issue over five minutes. The client-server app sends each edit to GitHub and fetches everything again after it: {total(scene.clientServer)} requests. The local-first app saves each edit on the device and sends them together every {syncSeconds} seconds: {total(scene.localFirst)} requests."
     >
       <section {...stylex.attrs(board.panel, lanes.github)}>
-        <header {...stylex.attrs(board.head, type.caps)}><Icon name="pixelGithub" style={lanes.icon} />GitHub</header>
+        <header {...stylex.attrs(board.head, type.caps)}><Icon svg={pixelGithub} style={lanes.icon} />GitHub</header>
         <div {...stylex.attrs(lanes.totals)}>
           {#each [scene.clientServer, scene.localFirst] as side, i (i)}
             <div {...stylex.attrs(board.body)}>

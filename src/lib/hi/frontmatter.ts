@@ -27,6 +27,7 @@ export const LINK_ICONS = [
   "zap",
 ] as const;
 export type LinkIcon = (typeof LINK_ICONS)[number];
+export type SocialIcon = (typeof ICONS)[number];
 
 export const HiFrontmatter = Schema.Struct({
   card: Schema.Struct({

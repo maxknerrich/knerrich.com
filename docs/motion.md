@@ -28,7 +28,8 @@ The project grid grows and its images drift with the scroll (`src/routes/+page.s
 
 - `followScroll` (`src/lib/scroll-follow.ts`) turns the element's box into progress from 0 to 1. `chase` eases toward it every frame, by the same amount per time whatever the frame rate.
 - The value is written straight onto the element that moves (`style.scale`, `style.translate`), never as a custom property: a custom property restyles everything inside the element it's set on, every frame.
-- The first `onFrame` call is untracked. Otherwise the attachment would depend on the state it writes and re-attach on every change.
+- The first measurement waits for the next animation frame, and every attachment's first read runs before any first write (`readThenWrite`). Measuring as each attaches during hydration made the next one's read force a layout of the page, once per attachment. In the frame callback the first `onFrame` call runs outside any effect, so the attachment doesn't depend on the state it writes.
+- `TypeIn` renders its letters once, as plain markup, and its attachment sets the class of each letter whose state changed. A reactive span per letter, about 170 on the home page, were each hydrated and kept an effect, for letters that change only on scroll.
 - With reduced motion, nothing attaches: the grid stays full width and the images centred.
 
 ## Scroll-driven CSS

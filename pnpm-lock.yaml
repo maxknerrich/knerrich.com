@@ -63,6 +63,9 @@ importers:
       hast-util-to-html:
         specifier: ^9.0.7
         version: 9.0.7
+      magic-string:
+        specifier: 0.30.21
+        version: 0.30.21
       marked:
         specifier: ^18.2.1
         version: 18.2.1

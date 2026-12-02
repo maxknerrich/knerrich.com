@@ -53,6 +53,7 @@ const hinged = (lift: string, tilt: string) =>
 
 const fall = stylex.keyframes({
   "0%": {
+    visibility: "hidden",
     opacity: 0,
     transform: hinged(
       sticker["--sticker-fall-height"],
@@ -60,7 +61,7 @@ const fall = stylex.keyframes({
     ),
     animationTimingFunction: "cubic-bezier(0.45, 0, 0.55, 1)",
   },
-  "8%": { opacity: 1 },
+  "8%": { visibility: "visible", opacity: 1 },
   "30%": {
     transform: hinged("0px", `calc(${sticker["--sticker-fall-tilt"]} * -1)`),
     animationTimingFunction: "cubic-bezier(0.5, 1, 0.89, 1)",
@@ -496,7 +497,8 @@ export const stickers = stylex.create({
     minBlockSize: space["--space-32"],
     paddingInline: space["--space-10"],
     borderRadius: radius["--radius-sm"],
-    backgroundColor: { default: palette.stickerClear, ":hover": sticker["--book-action"] },
+    backgroundColor: { default: palette.stickerClear, ":hover:enabled": sticker["--book-action"] },
+    cursor: { default: null, ":disabled": "default" },
   },
   bookIconAction: {
     display: "grid",

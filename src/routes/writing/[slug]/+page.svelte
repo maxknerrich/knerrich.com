@@ -46,6 +46,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Icon from "#lib/icons/Icon.svelte";
+  import back from "#lib/icons/back.svg?raw";
   import PageHead from "#lib/PageHead.svelte";
   import Stage from "#lib/Stage.svelte";
   import Prose from "#lib/Prose.svelte";
@@ -83,7 +84,7 @@
 
 <main id="main" tabindex="-1" {...stylex.attrs(article.page)}>
   <nav aria-label="Back to writing" {...stylex.attrs(article.column, piecePage.back, type.small, type.secondary)}>
-    <a href={resolve('/writing')} {...stylex.attrs(site.link, site.backLink, glass.focus)}><Icon name="back" style={site.backIcon} />Writing</a>
+    <a href={resolve('/writing')} {...stylex.attrs(site.link, site.backLink, glass.focus)}><Icon svg={back} style={site.backIcon} />Writing</a>
   </nav>
 
   <article aria-labelledby="piece-title">
@@ -109,6 +110,6 @@
   </article>
 
   <footer {...stylex.attrs(article.column, article.footer, piece.footnotes && article.footerAfterNotes, type.small, type.secondary)}>
-    <a href={resolve('/writing')} {...stylex.attrs(site.link, site.backLink, glass.focus)}><Icon name="back" style={site.backIcon} />All writing</a>
+    <a href={resolve('/writing')} {...stylex.attrs(site.link, site.backLink, glass.focus)}><Icon svg={back} style={site.backIcon} />All writing</a>
   </footer>
 </main>

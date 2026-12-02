@@ -9,7 +9,7 @@ Personal website and portfolio of Max Knerrich. SvelteKit, prerendered with `ada
 ## Documentation
 
 - No code comments: lint bans them. Don't document what the code already shows; a reason the code can't show goes in `docs/`.
-- `docs/`: `content.md` (writing content), `build.md` (build, checks, content mapper), `styling.md`, `motion.md`, `accessibility.md`, `embeds.md`, `stickers.md`, `Icons.md`. Read the one for the area you change.
+- `docs/`: `content.md` (writing content), `build.md` (build, checks, content mapper), `styling.md`, `motion.md`, `accessibility.md`, `embeds.md`, `stickers.md`, `Icons.md`, `hi.md` (the `/hi` links page). Read the one for the area you change.
 - `docs/map/`: what every feature does and what proves it works, by topic. A change to a feature is done when every line of its file holds; keep the file in sync with the feature.
 
 ## Code

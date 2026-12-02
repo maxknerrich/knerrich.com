@@ -5,6 +5,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import stylex from "@stylexjs/unplugin";
 import { defineConfig } from "vite-plus";
 import { contentMedia } from "./tools/content-media.ts";
+import { hiPrint } from "./tools/hi-print.ts";
 
 export default defineConfig({
   server: { host: "0.0.0.0" },
@@ -40,8 +41,10 @@ export default defineConfig({
     "*.{ts,js,svelte,md}": () => "vp run lint",
   },
   build: { cssTarget: "esnext" },
+  worker: { format: "es", plugins: () => [hiPrint()] },
   plugins: [
     contentMedia(),
+    hiPrint(),
     enhancedImages(),
     sveltekit({
       preprocess: vitePreprocess(),

@@ -200,6 +200,9 @@ async function transform({ fileName, content }: typeof TransformParams.Type) {
   out.write(
     'import type { ProjectFrontmatterInput as $ProjectFrontmatterInput } from "#lib/projects/frontmatter.ts";\n',
   );
+  out.write(
+    'import type { HiFrontmatterInput as $HiFrontmatterInput } from "#lib/hi/frontmatter.ts";\n',
+  );
   out.write('import type { EmbedInput as $EmbedInput } from "#lib/embeds/props.ts";\n');
   out.write(
     'import type { CodeLang as $CodeLang, CodeMetaInput as $CodeMetaInput, NoteKind as $NoteKind } from "#lib/writing/syntax.ts";\n',
@@ -213,7 +216,9 @@ async function transform({ fileName, content }: typeof TransformParams.Type) {
     ? "$FrontmatterInput"
     : fileName.includes("/src/content/projects/")
       ? "$ProjectFrontmatterInput"
-      : undefined;
+      : fileName.includes("/src/content/hi/")
+        ? "$HiFrontmatterInput"
+        : undefined;
   if (frontmatter && frontmatterType) {
     const offset = content.indexOf("\n") + 1;
     out.write("export const $frontmatter = { ");

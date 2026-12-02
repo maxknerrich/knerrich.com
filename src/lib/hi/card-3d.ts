@@ -1,4 +1,4 @@
-import { clink, unlock } from "./card-sound.ts";
+import { clink, lift, unlock } from "./card-sound.ts";
 import { ASPECT, fonts, ink, logo, METAL, PRINT_HEIGHT, PRINT_WIDTH } from "./card-print.ts";
 
 const HEIGHT = 1;
@@ -665,8 +665,8 @@ export async function start(
     wake();
   };
 
-  const turnOver = () => {
-    turn.w = add3(turn.w, [0, FLIP_KICK, 0]);
+  const turnOver = (side = 1) => {
+    turn.w = add3(turn.w, [0, FLIP_KICK * side, 0]);
     settle(turn.target === FRONT ? BACK : FRONT);
   };
 
@@ -711,6 +711,7 @@ export async function start(
     if (!dragging && travel > TAP_SLOP_PX) {
       dragging = true;
       moved = true;
+      lift();
       flip.setPointerCapture(event.pointerId);
       tiltX.target = 0;
       tiltY.target = 0;
@@ -748,14 +749,17 @@ export async function start(
     wake();
   });
 
-  flip.addEventListener("click", () => {
+  flip.addEventListener("click", (event) => {
     unlock();
     if (moved) {
       moved = false;
       return;
     }
-    if (!calm) body.v = TOSS_SPEED;
-    turnOver();
+    const toss = Math.sqrt(Math.max(0, TOSS_SPEED ** 2 - 2 * GRAVITY * body.y));
+    if (!calm && toss > 0) body.v = Math.max(body.v, toss);
+    lift();
+    const rect = flip.getBoundingClientRect();
+    turnOver(event.detail && event.clientX < rect.left + rect.width / 2 ? -1 : 1);
     stage.toggleAttribute("data-turned", true);
   });
 
@@ -772,7 +776,7 @@ export async function start(
 
   if (!calm) {
     body.y = top + HEIGHT;
-    setTimeout(turnOver, FLIP_AFTER_MS);
+    setTimeout(() => turnOver(), FLIP_AFTER_MS);
   }
   setTimeout(() => stage.toggleAttribute("data-ready", true), calm ? 0 : HINT_AFTER_MS);
   wake();

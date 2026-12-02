@@ -1,5 +1,15 @@
 import { claudeCodeShape, operaHouseShape } from "./art.ts";
 import type { Mark } from "./cut.ts";
+import pixelBrush from "#lib/icons/pixel-brush.svg?raw";
+import pixelSparkle from "#lib/icons/pixel-sparkle.svg?raw";
+
+const pixel = (svg: string): Mark => ({
+  box: [0, 0, 24, 24],
+  paths: [...svg.matchAll(/ d="([^"]+)"/g)].flatMap(([, d]) => (d ? [{ d }] : [])),
+});
+
+export const sparkle = pixel(pixelSparkle);
+export const brush = pixel(pixelBrush);
 
 export { symbol } from "./symbol.ts";
 

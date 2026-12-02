@@ -10,7 +10,6 @@
   import { pauseOffscreen, playInView } from "#lib/in-view.ts";
   import { easeInOut, followScroll } from "#lib/scroll-follow.ts";
   import Icon from "#lib/icons/Icon.svelte";
-  import HoloSticker from "#lib/HoloSticker.svelte";
   import type { Attachment } from "svelte/attachments";
   import { glass, reveal, scroll, site, type } from "#lib/styles/shared.ts";
   import { cardMarker, rollMarker } from "#lib/styles/tokens.stylex.ts";
@@ -51,8 +50,6 @@
         { term: "Coaching", text: "what to hand an agent, how to ask, how to check the result." },
       ],
       subject: "Consulting: building with agents",
-      icon: "pixelSparkle",
-      tilt: -9,
     },
     {
       id: "design",
@@ -66,8 +63,6 @@
         { term: "", text: "Websites and 3D illustration" },
       ],
       subject: "Project: design engineering",
-      icon: "pixelBrush",
-      tilt: 8,
     },
   ] as const;
 
@@ -345,9 +340,10 @@
             href={`${MAILTO}?subject=${encodeURIComponent(offer.subject)}`}
             aria-labelledby={`offer-${offer.id} offer-${offer.id}-action`}
             aria-describedby={`offer-${offer.id}-pitch`}
+            data-offer={offer.id}
             {...stylex.attrs(cardMarker, rollMarker, glass.edge, glass.card, landing.offer)}
           >
-            <HoloSticker icon={offer.icon} tilt={offer.tilt} style={landing.sticker} />
+            <span data-pin={`offer-${offer.id}`} {...stylex.attrs(landing.stickerPin)}></span>
             <p {...stylex.attrs(landing.tag, landing.offerTag, type.small)}>{offer.kicker}</p>
             <h3 id={`offer-${offer.id}`} {...stylex.attrs(type.h3)}>{offer.title}</h3>
             <p id={`offer-${offer.id}-pitch`} {...stylex.attrs(type.body, type.secondary)}>{offer.pitch}</p>

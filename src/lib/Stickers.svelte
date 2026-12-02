@@ -19,17 +19,19 @@
     ["work", "Where I've worked"],
     ["tools", "Tools I build with"],
     ["craft", "Building with agents"],
+    ["offers", "Two ways to start"],
   ] as const;
   type Chapter = (typeof CHAPTERS)[number][0];
   type Sticker = {
     label: string;
     chapter: Chapter;
     mark: Mark;
-    badge?: "holo" | "chrome";
+    badge?: "holo" | "chrome" | "foil";
     ink?: string;
     colourFile?: string;
     art?: Art;
     at?: Spot;
+    lights?: string;
   };
 
   const STICKERS: readonly Sticker[] = [
@@ -96,6 +98,24 @@
     { label: "Next.js", chapter: "tools", mark: marks.nextjs, ink: p["--sticker-ink"] },
     { label: "LW Works", chapter: "work", mark: marks.lwWorks, ink: p["--sticker-ink"] },
     { label: "HdM Stuttgart", chapter: "work", mark: marks.hdm, colourFile: hdmColour },
+    {
+      label: "Building with agents",
+      chapter: "offers",
+      mark: marks.sparkle,
+      badge: "foil",
+      ink: p["--sticker-ink"],
+      at: { pin: "[data-pin=offer-agents]", rotate: -9, wide: [0, 0], phone: [0, 0] },
+      lights: "[data-offer=agents]",
+    },
+    {
+      label: "Design engineering",
+      chapter: "offers",
+      mark: marks.brush,
+      badge: "foil",
+      ink: p["--sticker-ink"],
+      at: { pin: "[data-pin=offer-design]", rotate: 8, wide: [0, 0], phone: [0, 0] },
+      lights: "[data-offer=design]",
+    },
   ];
 
   const LONG_PER_ASPECT = 0.1;
@@ -114,7 +134,7 @@
   import * as stylex from "@stylexjs/stylex";
   import { tick } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
-  import { MediaQuery } from "svelte/reactivity";
+  import { MediaQuery, SvelteSet } from "svelte/reactivity";
   import Icon from "#lib/icons/Icon.svelte";
   import LogoMark from "#lib/logos/Mark.svelte";
   import {
@@ -158,13 +178,14 @@
     unfit: boolean;
     fall: number | undefined;
     seen: boolean;
+    hovered: boolean;
   };
   type Kept = {
     book?: string[];
     moved?: Record<string, [x: number, y: number, rotate: number]>;
   };
 
-  const sheens = { holo: "holoSheen", chrome: "chromeSheen" } as const;
+  const sheens = { holo: "holoSheen", chrome: "chromeSheen", foil: "holoSheen" } as const;
   const KEPT = "stickers:page";
 
   const RELEASE = 0.85;
@@ -259,6 +280,29 @@
       unfit: false,
       fall: undefined,
       seen: false,
+      hovered: false,
+    };
+  }
+
+  const litCards = new SvelteSet<string>();
+  const lit = (item: Placed) =>
+    item.hovered || item.phase !== "flat" || (litCards.has(item.label) && !item.moved && !item.inBook);
+
+  function lightWithCards() {
+    const watched = STICKERS.flatMap(({ label, lights }) => {
+      const card = lights && mainOf()?.querySelector(lights);
+      return card ? [{ label, card }] : [];
+    });
+    const events = ["pointerenter", "pointerleave", "focusin", "focusout"] as const;
+    const handlers = watched.map(({ label, card }) => {
+      const update = () => (card.matches(":hover, :focus-visible") ? litCards.add(label) : litCards.delete(label));
+      for (const type of events) card.addEventListener(type, update);
+      return () => {
+        for (const type of events) card.removeEventListener(type, update);
+      };
+    });
+    return () => {
+      for (const stop of handlers) stop();
     };
   }
 
@@ -302,11 +346,13 @@
       if (held.item.phase !== "carried") return;
       held.item.rotate += event.deltaY * wheelPx(event, innerHeight) * TURN_PER_WHEEL;
     };
+    const unlight = lightWithCards();
     addEventListener("resize", resized);
     addEventListener("scroll", scrolled, { passive: true });
     addEventListener("blur", blurred);
     addEventListener("wheel", wheeled, { passive: false });
     return () => {
+      unlight();
       removeEventListener("resize", resized);
       removeEventListener("scroll", scrolled);
       removeEventListener("blur", blurred);
@@ -945,7 +991,11 @@
       onpointermove={(event) => move(event, item)}
       onlostpointercapture={() => letGo(item)}
       onanimationend={() => (item.settling = false)}
-    onpointerenter={warm}
+      onpointerenter={() => {
+        warm();
+        item.hovered = true;
+      }}
+      onpointerleave={() => (item.hovered = false)}
       {...stylex.attrs(
         stickers.sticker,
         stickers.frame(frame.width, frame.aspect),
@@ -975,9 +1025,17 @@
               stickers.round,
               item.ink !== undefined && stickers.ink(item.ink),
               stickers[item.badge],
+              item.badge === "foil" && lit(item) && stickers.foilLit,
             )}
           >
-            <LogoMark mark={item.mark} {...stylex.attrs(stickers.badgeMark)} />
+            {#if item.badge === "foil"}
+              {@const on = lit(item)}
+              <LogoMark mark={item.mark} shape-rendering="crispEdges" {...stylex.attrs(stickers.pixelMark)} />
+              <span {...stylex.attrs(stickers.glitter, on && stickers.glitterLit)}></span>
+              <span {...stylex.attrs(stickers.sweep, on && stickers.sweepLit)}></span>
+            {:else}
+              <LogoMark mark={item.mark} {...stylex.attrs(stickers.badgeMark)} />
+            {/if}
             <span
               {...stylex.attrs(
                 stickers.sheen,

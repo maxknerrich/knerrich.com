@@ -37,7 +37,7 @@ transitionProperty: { default: "none", [media.motion]: "opacity" },
 
 ### Offer cards
 
-Each offer card is one link, like a project card. It's named by its title and its "Contact me" (`aria-labelledby`), so two links aren't both just "Contact me", and described by its pitch. The holo sticker is `aria-hidden`.
+Each offer card is one link, like a project card. It's named by its title and its "Contact me" (`aria-labelledby`), so two links aren't both just "Contact me", and described by its pitch. Its sticker is in the sticker layer, which is `aria-hidden`.
 
 ### Stickers
 

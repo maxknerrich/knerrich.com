@@ -78,6 +78,28 @@ const glint = stylex.keyframes({
   },
 });
 
+const shift = stylex.keyframes({
+  from: {
+    backgroundPosition: "0 0, 0% 0%, 0% 0%",
+    filter: "hue-rotate(0deg) saturate(2.2) contrast(1.1)",
+  },
+  to: {
+    backgroundPosition: "60px 60px, 100% 100%, 100% 100%",
+    filter: "hue-rotate(360deg) saturate(2.2) contrast(1.1)",
+  },
+});
+
+const sweep = stylex.keyframes({
+  from: { backgroundPosition: "100% 0" },
+  to: { backgroundPosition: "0% 0" },
+});
+
+const twinkle = stylex.keyframes({
+  "0%": { opacity: 0.35, backgroundPosition: "0 0" },
+  "50%": { opacity: 0.9, backgroundPosition: "37px 11px" },
+  "100%": { opacity: 0.35, backgroundPosition: "13px 41px" },
+});
+
 const falls = {
   animationDuration: `calc(${motion["--duration-fall"]} * ${motion["--entrance-delay-scale"]})`,
   animationDelay: `calc(${motion["--reveal-delay"]} * ${motion["--entrance-delay-scale"]})`,
@@ -236,6 +258,57 @@ export const stickers = stylex.create({
   chrome: {
     backgroundColor: palette.chromeMid,
     backgroundImage: surface.chrome,
+  },
+  foil: {
+    backgroundImage: `${sticker["--glitter"]}, conic-gradient(from 200deg, ${sticker["--sticker-iris-1"]}, ${sticker["--sticker-iris-2"]}, ${sticker["--sticker-iris-3"]}, ${sticker["--sticker-iris-4"]}, ${sticker["--sticker-iris-1"]}), linear-gradient(125deg, ${sticker["--holo-1"]}, ${sticker["--holo-2"]}, ${sticker["--holo-3"]}, ${sticker["--holo-4"]}, ${sticker["--holo-5"]}, ${sticker["--holo-1"]})`,
+    backgroundSize: "60px 60px, 200% 200%, 300% 300%",
+    backgroundBlendMode: "overlay, normal, normal",
+    filter: "saturate(1.3)",
+    animationDuration: motion["--duration-holo"],
+    animationTimingFunction: "linear",
+    animationDirection: "alternate",
+    animationIterationCount: "infinite",
+  },
+  foilLit: {
+    animationName: { default: "none", [media.motion]: shift },
+  },
+  pixelMark: {
+    position: "relative",
+    zIndex: 1,
+    inlineSize: { default: "2.25rem", [media.phone]: "1.5rem" },
+    blockSize: { default: "2.25rem", [media.phone]: "1.5rem" },
+  },
+  glitter: {
+    ...over,
+    borderRadius: "inherit",
+    backgroundImage: sticker["--glitter"],
+    backgroundSize: "45px 45px",
+    opacity: 0,
+    pointerEvents: "none",
+    animationDuration: motion["--duration-holo-twinkle"],
+    animationTimingFunction: "steps(3)",
+    animationIterationCount: "infinite",
+  },
+  glitterLit: {
+    opacity: 0.9,
+    animationName: { default: "none", [media.motion]: twinkle },
+  },
+  sweep: {
+    ...over,
+    borderRadius: "inherit",
+    backgroundImage: `linear-gradient(115deg, ${palette.stickerClear} 30%, ${sticker["--sticker-iris-1"]} 40%, ${sticker["--sticker-iris-2"]} 46%, ${sticker["--sticker-iris-3"]} 52%, ${sticker["--sticker-iris-4"]} 58%, ${palette.stickerClear} 68%)`,
+    backgroundSize: "300% 100%",
+    backgroundPosition: "100% 0",
+    opacity: 0,
+    pointerEvents: "none",
+    animationDuration: motion["--duration-holo-sweep"],
+    animationTimingFunction: "ease-in-out",
+    animationDirection: "alternate",
+    animationIterationCount: "infinite",
+  },
+  sweepLit: {
+    opacity: 0.6,
+    animationName: { default: "none", [media.motion]: sweep },
   },
 
   sheen: {

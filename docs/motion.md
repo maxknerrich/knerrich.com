@@ -51,9 +51,9 @@ The landing page's "Scroll to explore" link shimmers by moving its `background-p
 - **Contact card.** A popover. Opening and closing are both CSS transitions: it grows from `@starting-style` and shrinks back on `:not(:popover-open)`, and its rows rise in one after another from their own `@starting-style`. Not a JavaScript animation started from `toggle`: that event comes after the card is shown, so the browser could paint it full size or part-way grown before the animation began, and the open stuttered. The origin is the Contact button's offset from the bar's centre (the card and the bar are both centred on the page), measured in `beforetoggle` and written with `flushSync`, so it's set before the card's first frame. `display` and `overlay` are transitioned with `transition-behavior: allow-discrete`, so it stays shown and in the top layer until the shrink is done.
 - **Buttons** use the plain `ease-out`, not `--ease-out`: that one is nearly done after a frame or two.
 
-## Holo sticker
+## Offer stickers
 
-`HoloSticker.svelte` is the round sticker on each offer card: holo foil (the stickers' `--holo-*` and `--sticker-iris-*` colours) with glitter, and a pixel icon. It slaps onto the card after the card rises in. While the card is hovered or focused (`cardMarker`) the foil runs through its colours, back and forth so the gradient never wraps, a sheen sweeps across and the glitter twinkles. The foil is clipped with `clip-path: circle(50%)` as well as its rounded `overflow`: Safari draws the blended sheen and glitter outside a rounded overflow clip, as square corners around the sticker.
+The round sticker on each offer card is a peelable `foil` badge (see [stickers.md](stickers.md)). While it's lit, its foil runs through its colours, back and forth so the gradient never wraps, a sheen sweeps across and the glitter twinkles. It's lit while its card is hovered or focused and it still sits on it, and while the sticker itself is hovered or held. The sticker is in the sticker layer, not inside the card, so the card's `:hover` can't reach it as an ancestor (`cardMarker`): `lightWithCards` in `Stickers.svelte` watches each card's pointer and focus instead. The sheen and glitter are plain alpha, like the other stickers', with no `mix-blend-mode`.
 
 ## Roll
 

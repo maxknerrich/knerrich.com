@@ -164,11 +164,10 @@ export const landing = stylex.create({
   offerTag: {
     boxShadow: `inset 0 0 0 1px ${color["--hairline"]}`,
   },
-  sticker: {
+  stickerPin: {
     position: "absolute",
-    zIndex: 1,
-    insetBlockStart: { default: "-3rem", [media.phone]: "-2.25rem" },
-    insetInlineEnd: { default: space["--space-24"], [media.phone]: space["--space-16"] },
+    insetBlockStart: { default: "0.25rem", [media.phone]: "0.375rem" },
+    insetInlineEnd: { default: "3.75rem", [media.phone]: "2.75rem" },
   },
   points: {
     display: "grid",

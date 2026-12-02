@@ -15,7 +15,10 @@
 - A resting card still shows its metal: the light drifts across it for a few seconds after load and after any interaction, then the page goes idle; never with reduced motion.
 - Lighthouse scores 100 in every category on desktop and mobile (mobile performance can dip to 99 run to run). Without a GPU the card is flat and the 3D renderer never loads.
 - My name sits faintly behind the card, solid (the graph paper never shows through it), lit from the top left.
-- The card clinks when it lands, including after a tap's toss, never while dragged, and stays quiet when the site's sound is off.
+- The card clinks when it lands, including after a tap's toss, and rattles after a hard landing.
+- A tap or the start of a drag makes a short pickup scrape; the card is otherwise silent while dragged.
+- Both sounds stay quiet when the site's sound is off.
+- A tap on the left half of the card turns it the other way from a tap on the right half.
 - No sideways scroll at any width, in either orientation.
 - On a landscape phone the card takes at most half the height, and the page scrolls from beside it.
 - On a phone the card is at the very top and the first links show without scrolling.

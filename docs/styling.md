@@ -1,5 +1,7 @@
 ## Styling
 
+The one exception is the `/hi` links page: it ships none of the site's CSS, so it has its own plain stylesheet, `src/lib/hi/hi.css` ([hi.md](hi.md)).
+
 `src/lib/styles/` holds the tokens and the styles shared by several components: `shared.ts` (the type roles, glass, entrances, and the page parts every page uses), `prose.ts`, `code.ts`, `stepper.ts` and `media-blocks.ts`. A style used by one component lives with it: inside the component's `<script module>`, or in `<Component>.styles.ts` beside it when it is long (`Stickers.styles.ts`, `BottomBar.styles.ts`). It has to be the module script: StyleX only compiles `stylex.create` at a module's top level, and the instance script compiles into a function. Either way it is StyleX with values from the tokens, never a Svelte `<style>` block.
 
 - A route's styles sit beside its `+page.svelte` under a plain name (`src/routes/landing.styles.ts`, `projects/[slug]/case-study.styles.ts`): SvelteKit reserves file names that start with `+`.

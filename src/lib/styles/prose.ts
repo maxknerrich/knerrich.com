@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
-import { glass } from "./shared";
+import { glass, screenReader } from "./shared";
 import {
   color,
   effect,
@@ -130,6 +130,12 @@ export const parts = stylex.create({
     color: color["--text"],
     fontFamily: font["--font-mono"],
     fontSize: marks["--type-code"],
+  },
+  keyIcon: {
+    display: "inline-block",
+    inlineSize: "1em",
+    blockSize: "1em",
+    verticalAlign: "-0.125em",
   },
   keys: {
     display: "inline-flex",
@@ -335,6 +341,8 @@ export const roleStyles: Partial<Record<string, StyleXStyles>> = {
   "footnote-number": parts.footnoteNumber,
   "heading-link": parts.headingLink,
   keys: parts.keys,
+  "key-icon": parts.keyIcon,
+  "key-name": screenReader.only,
   step: parts.step,
   "gallery-list": parts.galleryList,
   "gallery-item": parts.galleryItem,

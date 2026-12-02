@@ -1,7 +1,33 @@
 import type { Element, ElementContent } from "hast";
+import { fromHtml } from "hast-util-from-html";
+import type { IconName } from "#lib/icons/glyphs.ts";
 import { isExternal } from "#lib/links.ts";
 import { STEP_HREF } from "#lib/writing/syntax.ts";
-import { isElement } from "./html.ts";
+import { iconHtml, isElement } from "./html.ts";
+
+const KEY_SYMBOLS = new Map<string, { icon: IconName; label: string }>([
+  ["⌘", { icon: "command", label: "Command" }],
+  ["⇧", { icon: "shift", label: "Shift" }],
+  ["⌥", { icon: "option", label: "Option" }],
+  ["⌃", { icon: "control", label: "Control" }],
+]);
+
+const symbolKey = (key: Element) => {
+  const [text] = key.children;
+  if (key.children.length !== 1 || text?.type !== "text") return;
+  const symbol = KEY_SYMBOLS.get(text.value.trim());
+  if (!symbol) return;
+  const icon = fromHtml(iconHtml(symbol.icon, ' data-role="key-icon"'), { fragment: true });
+  key.children = [
+    ...icon.children.filter(isElement),
+    {
+      type: "element",
+      tagName: "span",
+      properties: { dataRole: "key-name" },
+      children: [{ type: "text", value: symbol.label }],
+    },
+  ];
+};
 
 export function groupKeys(node: Element) {
   const children: ElementContent[] = [];
@@ -9,6 +35,7 @@ export function groupKeys(node: Element) {
   let space: ElementContent | undefined;
   for (const child of node.children) {
     if (isElement(child) && child.tagName === "kbd") {
+      symbolKey(child);
       if (group) group.children.push(child);
       else {
         group = {

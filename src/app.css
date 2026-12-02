@@ -3,7 +3,7 @@
 @font-face {
   font-family: "Switzer";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-display: swap;
   src: url("./fonts/switzer-variable.woff2") format("woff2");
 }
@@ -11,7 +11,7 @@
 @font-face {
   font-family: "Geist Mono";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 600;
   font-display: swap;
   src: url("./fonts/geist-mono-variable.woff2") format("woff2");
 }

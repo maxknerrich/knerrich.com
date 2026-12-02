@@ -20,6 +20,7 @@ Everywhere:
 - [Footer](site/footer.md)
 - [Sounds](site/sounds.md)
 - [Not-found page](site/not-found.md)
+- [Links page](site/hi.md)
 
 ## Animations
 

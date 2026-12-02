@@ -31,7 +31,22 @@ Vite only reads `import.meta.glob` queries written as literals, which is why the
 
 ### Fonts
 
-`src/fonts/geist-mono-variable.woff2` has no Cyrillic: the site doesn't write in it. Every other glyph and OpenType feature is kept. Geist is under the OFL with no Reserved Font Name, so a subset can keep the name. To subset a new release the same way, with fontTools: `pyftsubset <font> --unicodes=<every code point in the font but U+0400–052F, 1C80–1C8F, 2DE0–2DFF, A640–A69F> --layout-features='*' --layout-scripts='*' --name-IDs='*' --name-legacy --name-languages='*' --notdef-outline --glyph-names --legacy-kern --passthrough-tables --no-prune-unicode-ranges --flavor=woff2`.
+The three fonts in `src/fonts/` are cut down to what the site uses, 41KB together instead of 132KB:
+
+- **Characters**: Basic Latin, Latin-1 (umlauts, é, ©, °, ·), the general punctuation (dashes, curly quotes, the ellipsis), €, ™, the four arrows, ⇧ and the minus sign. A character outside that set falls back to a system font for that glyph, so a new one (a Polish name, a symbol) means re-cutting the fonts with it added.
+- **Weights**: the variable fonts keep only the part of their weight axis the site uses. Switzer is 400–700: 400 to 600 in the interface, 700 for headings in writing and case studies, which take the browser's bold. Geist Mono is 400–600: 400 and 500 on the site, 600 for the print baked onto the `/hi` card. The `@font-face` rules in `app.css` and `src/lib/hi/hi.css` declare those ranges; a weight outside them would be faked by the browser, so widen the axis rather than use one. Geist Pixel has one weight.
+- **No hinting**: modern screens don't use it.
+
+Switzer (Fontshare, free licence) and Geist (OFL, no Reserved Font Name) allow subsets that keep their names. To re-cut from the upstream files, with fontTools (`pip install fonttools brotli`):
+
+```sh
+UNICODES="U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+21E7,U+2212"
+fonttools varLib.instancer Switzer-Variable.woff2 wght=400:700 -o switzer.ttf
+pyftsubset switzer.ttf --unicodes=$UNICODES --no-hinting --flavor=woff2 --output-file=src/fonts/switzer-variable.woff2
+fonttools varLib.instancer GeistMono-Variable.woff2 wght=400:600 -o mono.ttf
+pyftsubset mono.ttf --unicodes=$UNICODES --no-hinting --flavor=woff2 --output-file=src/fonts/geist-mono-variable.woff2
+pyftsubset GeistPixel-Square.woff2 --unicodes=$UNICODES --no-hinting --flavor=woff2 --output-file=src/fonts/geist-pixel-square.woff2
+```
 
 - StyleX adds its CSS after Vite has minified the stylesheet, so it minifies its own rules with Lightning CSS. Its browser targets come from `browserslist` in `package.json`.
 - The StyleX plugin hard-codes `enforce: "pre"` and has no option for it, so it would run its Babel step on raw `.svelte` files and fail to parse them. `vite.config.ts` clears `enforce` so it runs on Svelte's compiled JavaScript instead.

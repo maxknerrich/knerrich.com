@@ -50,6 +50,10 @@ import porsche from "../logos/porsche.svg?raw";
 import tldraw from "../logos/tldraw.svg?raw";
 import lwWorks from "../logos/lw-works.svg?raw";
 import knerrich from "../logos/knerrich.svg?raw";
+import command from "./command.svg?raw";
+import shift from "./shift.svg?raw";
+import option from "./option.svg?raw";
+import control from "./control.svg?raw";
 
 const sources = {
   github,
@@ -104,6 +108,10 @@ const sources = {
   tldraw,
   lwWorks,
   knerrich,
+  command,
+  shift,
+  option,
+  control,
 };
 
 export type IconName = keyof typeof sources;

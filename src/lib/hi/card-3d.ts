@@ -755,7 +755,8 @@ export async function start(
       moved = false;
       return;
     }
-    if (!calm) body.v = TOSS_SPEED;
+    const toss = Math.sqrt(Math.max(0, TOSS_SPEED ** 2 - 2 * GRAVITY * body.y));
+    if (!calm && toss > 0) body.v = Math.max(body.v, toss);
     lift();
     const rect = flip.getBoundingClientRect();
     turnOver(event.detail && event.clientX < rect.left + rect.width / 2 ? -1 : 1);

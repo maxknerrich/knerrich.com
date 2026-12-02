@@ -5,7 +5,7 @@
 - Loads no site stylesheet or SvelteKit script: one HTML file with its CSS inline, the fonts and the card script.
 - Only one font loads, Switzer, from the same URL as the rest of the site; the card's mono print is baked into outlines at build.
 - Shows the page before the card; the card then falls in from the top showing its back, bounces where it rests, and turns to the front.
-- Dragging turns the card about both axes with the finger; on release it settles upright on a face, never upside down. A tap, a click, Enter or Space tosses it: it jumps, turns over and lands.
+- Dragging turns the card about both axes with the finger; on release it settles upright on a face, never upside down. A tap, a click, Enter or Space tosses it: it jumps, turns over and lands. Taps in quick succession never lift it higher than one toss from rest.
 - A drag starting on the card moves the card; the page scrolls from anywhere else.
 - The card is as wide as the column on a phone and draws over the content around it while it tumbles, never clipped by its box.
 - On a phone, one column as wide as the card. On desktop, the card on the left and the headshot, bio, icons and links on the right, centred against it; the card is at least 36rem wide on a 1440px window.

@@ -1,17 +1,14 @@
 <script lang="ts">
-  import * as stylex from "@stylexjs/stylex";
+  import "#lib/styles/timing.css";
+  import "#lib/styles/board.css";
+  import "#lib/styles/stepper.css";
+  import "#lib/styles/code.css";
   import Icon from "#lib/icons/Icon.svelte";
   import pixelSpeed from "#lib/icons/pixel-speed.svg?raw";
   import table from "#lib/icons/table.svg?raw";
   import { playInView } from "#lib/in-view.ts";
   import { step as stepSound, warm } from "#lib/sound.svelte.ts";
-  import { board } from "#lib/styles/board.ts";
-  import { code } from "#lib/styles/code.ts";
-  import { glass, screenReader, type } from "#lib/styles/shared.ts";
-  import { stepper } from "#lib/styles/stepper.ts";
-  import { chart } from "./Chart.styles";
   import type { ChartValue, EmbedProps } from "./props";
-  import { timing } from "./Timing.styles";
 
   let { title, series, rows, unit, caption }: EmbedProps<"chart"> = $props();
 
@@ -48,58 +45,57 @@
   }
 </script>
 
-<figure {@attach playInView} {...stylex.attrs(stepper.figure)}>
-  <div {...stylex.attrs(stepper.card, timing.canvas)}>
-    <div {...stylex.attrs(timing.stage)}>
-      <div {...stylex.attrs(timing.layer, !showTable && timing.ghost)}>
-        <table {...stylex.attrs(timing.table)}>
-          <caption {...stylex.attrs(screenReader.only)}>{title}</caption>
+<figure {@attach playInView} class="stepper-figure">
+  <div class="stepper-card timing-canvas">
+    <div class="timing-stage">
+      <div class={["timing-layer", !showTable && "timing-ghost"]}>
+        <table class="timing-table">
+          <caption class="visually-hidden">{title}</caption>
           <thead>
             <tr>
-              <td {...stylex.attrs(timing.cell)}></td>
+              <td class="timing-cell"></td>
               {#each series as name (name)}
-                <th scope="col" {...stylex.attrs(timing.cell, timing.numeric, type.caps)}>{name}</th>
+                <th scope="col" class="timing-cell timing-numeric type-caps">{name}</th>
               {/each}
               {#if hasChanges}
-                <th scope="col" {...stylex.attrs(timing.cell, timing.numeric, type.caps)}>Change</th>
+                <th scope="col" class="timing-cell timing-numeric type-caps">Change</th>
               {/if}
             </tr>
           </thead>
           <tbody>
             {#each rows as row, r (row.label)}
               <tr>
-                <th scope="row" {...stylex.attrs(timing.cell)}>{row.label}</th>
+                <th scope="row" class="timing-cell">{row.label}</th>
                 {#each row.values as value, s (s)}
-                  <td {...stylex.attrs(timing.cell, timing.numeric, timing.strong)}>{show(value)}</td>
+                  <td class="timing-cell timing-numeric timing-strong">{show(value)}</td>
                 {/each}
                 {#if hasChanges}
-                  <td {...stylex.attrs(timing.cell, timing.numeric)}>{changes[r] ?? "–"}</td>
+                  <td class="timing-cell timing-numeric">{changes[r] ?? "–"}</td>
                 {/if}
               </tr>
             {/each}
           </tbody>
         </table>
       </div>
-      <div {...stylex.attrs(timing.layer, chart.panels(series.length), showTable && timing.away)} aria-hidden="true">
+      <div class={["timing-layer", "panels", showTable && "timing-away"]} style:--panels={series.length} aria-hidden="true">
         {#each series as name, s (name)}
-          <section {...stylex.attrs(board.panel, isPoint(s) && board.active)}>
-            <header {...stylex.attrs(board.head, type.caps)}><Icon svg={pixelSpeed} style={board.icon} />{name}</header>
-            <div {...stylex.attrs(board.body, chart.body)}>
+          <section class={["board-panel", isPoint(s) && "board-active"]}>
+            <header class="board-head type-caps"><Icon svg={pixelSpeed} class="board-icon" />{name}</header>
+            <div class="board-body body">
               {#each rows as row, r (row.label)}
                 {@const value = row.values[s] ?? 0}
                 {@const [low, high] = ends(value)}
-                <div {...stylex.attrs(board.field, chart.row)}>
-                  <span {...stylex.attrs(board.key)}>{row.label}</span>
-                  <span {...stylex.attrs(chart.track)}>
+                <div class="board-field row">
+                  <span class="board-key">{row.label}</span>
+                  <span class="track">
                     <span
-                      {...stylex.attrs(
-                        chart.bar,
-                        isPoint(s) ? chart.point : chart.context,
-                        chart.span(at(low), at(high - low), `${r * 120 + s * 60}ms`),
-                      )}
+                      class={["bar", isPoint(s) ? "point" : "context"]}
+                      style:inset-inline-start={at(low)}
+                      style:inline-size={at(high - low)}
+                      style:animation-delay="{r * 120 + s * 60}ms"
                     ></span>
                   </span>
-                  <span {...stylex.attrs(board.value, !isPoint(s) && chart.quiet)}>{show(value)}</span>
+                  <span class={["board-value", !isPoint(s) && "quiet"]}>{show(value)}</span>
                 </div>
               {/each}
             </div>
@@ -107,23 +103,90 @@
         {/each}
       </div>
     </div>
-    <div {...stylex.attrs(timing.corner)}>
+    <div class="timing-corner">
       <button
         type="button"
         aria-pressed={showTable}
         aria-label="Show the numbers as a table"
         title="Table"
         onclick={toggle}
-        {...stylex.attrs(code.button, showTable && code.on, glass.focus)}
+        class={["code-button", showTable && "code-on", "glass-focus"]}
       >
-        <Icon svg={table} style={code.icon} />
+        <Icon svg={table} class="code-icon" />
       </button>
     </div>
   </div>
   <figcaption>
-    <div {...stylex.attrs(stepper.caption)}>
-      <p {...stylex.attrs(stepper.title)}>{title}</p>
-      {#if caption}<span {...stylex.attrs(stepper.detail)}>{caption}</span>{/if}
+    <div class="stepper-caption">
+      <p class="stepper-title">{title}</p>
+      {#if caption}<span class="stepper-detail">{caption}</span>{/if}
     </div>
   </figcaption>
 </figure>
+
+<style>
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(var(--panels), minmax(0, 1fr));
+    gap: var(--space-24);
+
+    @media (--phone) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .body {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    align-items: center;
+  }
+
+  .row {
+    align-items: center;
+  }
+
+  .track {
+    position: relative;
+    block-size: var(--space-8);
+    border-radius: var(--radius-xs);
+    background-color: var(--viz-surface);
+  }
+
+  .bar {
+    position: absolute;
+    inset-block: 0;
+    min-inline-size: 2px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: var(--radius-xs);
+    transform-origin: left;
+    animation-name: none;
+    animation-duration: var(--duration-zoom);
+    animation-timing-function: var(--ease-out);
+    animation-fill-mode: backwards;
+    animation-play-state: var(--play);
+
+    @media (--entrance) {
+      animation-name: grow;
+    }
+  }
+
+  .context {
+    border-color: var(--viz-stroke);
+    background-color: var(--nav-hover);
+  }
+
+  .point {
+    border-color: var(--glow);
+    background-color: var(--viz-lit);
+  }
+
+  .quiet {
+    color: var(--text-muted);
+  }
+</style>

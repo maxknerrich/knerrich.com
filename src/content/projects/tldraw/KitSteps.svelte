@@ -1,117 +1,11 @@
 <script lang="ts" module>
-  import * as stylex from "@stylexjs/stylex";
-  import { color, media, motion, palette, radius, reading } from "#lib/styles/tokens.stylex.ts";
-  import { kit as look } from "./kit.stylex.ts";
   import type { Depth } from "./kit-steps";
 
-  const faceFill = `linear-gradient(45deg, color-mix(in srgb, ${color["--glow"]} 70%, ${palette.imagePaper}), ${color["--glow"]})`;
-  const sideFill = `color-mix(in srgb, ${color["--glow"]} 62%, ${color["--night"]})`;
   const DEPTH = 8;
   const copies = Array.from({ length: DEPTH }, (_, i) => DEPTH - i);
 
   const shift = (depth: Depth, copy: number) =>
     depth === "solid" ? copy : depth === "copy" && copy === DEPTH ? DEPTH : 0;
-
-  const toStep = {
-    transitionDuration: reading["--duration-step"],
-    transitionTimingFunction: motion["--ease-out"],
-  } as const;
-
-  const layer = {
-    gridRow: 1,
-    gridColumn: 1,
-  } as const;
-
-  const kit = stylex.create({
-    stage: {
-      position: "relative",
-      display: "grid",
-      placeItems: "center",
-      blockSize: { default: "26rem", [media.phone]: "18rem" },
-      overflow: "hidden",
-      borderRadius: radius["--radius-md"],
-      backgroundColor: look["--kit-canvas"],
-    },
-    scene: {
-      display: "grid",
-      inlineSize: { default: "11rem", [media.phone]: "8rem" },
-      aspectRatio: "1",
-      transitionProperty: { default: "none", [media.motion]: "transform" },
-      ...toStep,
-    },
-    iso: {
-      transform: "scaleY(0.57735) rotate(45deg)",
-    },
-    plate: {
-      ...layer,
-      borderRadius: look["--kit-plate-radius"],
-      backgroundColor: look["--kit-plate"],
-      boxShadow: look["--kit-plate-shadow"],
-      transitionProperty: { default: "none", [media.motion]: "transform, box-shadow, opacity, filter" },
-      ...toStep,
-    },
-    plateLifted: {
-      transform: "translate(16%, 16%)",
-      boxShadow: look["--kit-plate-lifted-shadow"],
-    },
-    soft: {
-      opacity: 0.7,
-      filter: look["--kit-soft"],
-    },
-    part: {
-      ...layer,
-      display: "grid",
-      placeSelf: "center",
-      inlineSize: "78%",
-      aspectRatio: "1",
-      transitionProperty: { default: "none", [media.motion]: "transform, filter" },
-      ...toStep,
-    },
-    lifted: {
-      transform: "translate(-10%, -10%)",
-      filter: look["--kit-part-shadow"],
-    },
-    face: {
-      ...layer,
-      position: "relative",
-      zIndex: 1,
-      borderRadius: look["--kit-face-radius"],
-      backgroundImage: faceFill,
-      boxShadow: look["--kit-rim"],
-      transitionProperty: { default: "none", [media.motion]: "opacity" },
-      ...toStep,
-    },
-    glass: {
-      opacity: 0.6,
-      backdropFilter: look["--kit-glass-blur"],
-    },
-    side: {
-      ...layer,
-      borderRadius: look["--kit-face-radius"],
-      backgroundColor: sideFill,
-      transitionProperty: { default: "none", [media.motion]: "transform, opacity" },
-      ...toStep,
-    },
-    unmade: {
-      opacity: 0,
-    },
-    shifted: (by: number) => ({
-      transform: `translate(${by}px, ${by}px)`,
-    }),
-    tilt: {
-      position: "absolute",
-      inset: 0,
-      backdropFilter: look["--kit-tilt-blur"],
-      maskImage: look["--kit-tilt-mask"],
-      opacity: 0,
-      pointerEvents: "none",
-      transitionProperty: { default: "none", [media.motion]: "opacity" },
-      ...toStep,
-    },
-    tilted: {
-      opacity: 1,
-    },
-  });
 </script>
 
 <script lang="ts">
@@ -125,17 +19,161 @@
 <Stepper {id} {label} {steps} {autoplay}>
   {#snippet children(index)}
     {@const step = steps[index]}
-    <div {...stylex.attrs(kit.stage)} aria-hidden="true">
-      <div {...stylex.attrs(kit.scene, step?.iso && kit.iso)}>
-        <div {...stylex.attrs(kit.plate, step?.lifted && kit.plateLifted, step?.soft && kit.soft)}></div>
-        <div {...stylex.attrs(kit.part, step?.lifted && kit.lifted)}>
+    <div class="stage" aria-hidden="true">
+      <div class={["scene", step?.iso && "iso"]}>
+        <div class={["plate", step?.lifted && "plate-lifted", step?.soft && "soft"]}></div>
+        <div class={["part", step?.lifted && "lifted"]}>
           {#each copies as copy (copy)}
-            <div {...stylex.attrs(kit.side, step?.depth === "none" && kit.unmade, kit.shifted(step ? shift(step.depth, copy) : 0))}></div>
+            {@const by = step ? shift(step.depth, copy) : 0}
+            <div class={["side", step?.depth === "none" && "unmade"]} style:transform="translate({by}px, {by}px)"></div>
           {/each}
-          <div {...stylex.attrs(kit.face, step?.depth === "none" && kit.glass)}></div>
+          <div class={["face", step?.depth === "none" && "glass"]}></div>
         </div>
       </div>
-      <div {...stylex.attrs(kit.tilt, step?.soft && kit.tilted)}></div>
+      <div class={["tilt", step?.soft && "tilted"]}></div>
     </div>
   {/snippet}
 </Stepper>
+
+<style>
+  .stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: 26rem;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--kit-canvas);
+
+    @media (--phone) {
+      block-size: 18rem;
+    }
+  }
+
+  .scene {
+    display: grid;
+    inline-size: 11rem;
+    aspect-ratio: 1;
+    transition-property: none;
+    transition-duration: var(--duration-step);
+    transition-timing-function: var(--ease-out);
+
+    @media (--phone) {
+      inline-size: 8rem;
+    }
+
+    @media (--motion) {
+      transition-property: transform;
+    }
+  }
+
+  .iso {
+    transform: scaleY(0.57735) rotate(45deg);
+  }
+
+  .plate {
+    grid-row: 1;
+    grid-column: 1;
+    border-radius: var(--kit-plate-radius);
+    background-color: var(--kit-plate);
+    box-shadow: var(--kit-plate-shadow);
+    transition-property: none;
+    transition-duration: var(--duration-step);
+    transition-timing-function: var(--ease-out);
+
+    @media (--motion) {
+      transition-property: transform, box-shadow, opacity, filter;
+    }
+  }
+
+  .plate-lifted {
+    transform: translate(16%, 16%);
+    box-shadow: var(--kit-plate-lifted-shadow);
+  }
+
+  .soft {
+    opacity: 0.7;
+    filter: var(--kit-soft);
+  }
+
+  .part {
+    grid-row: 1;
+    grid-column: 1;
+    display: grid;
+    place-self: center;
+    inline-size: 78%;
+    aspect-ratio: 1;
+    transition-property: none;
+    transition-duration: var(--duration-step);
+    transition-timing-function: var(--ease-out);
+
+    @media (--motion) {
+      transition-property: transform, filter;
+    }
+  }
+
+  .lifted {
+    transform: translate(-10%, -10%);
+    filter: var(--kit-part-shadow);
+  }
+
+  .face {
+    grid-row: 1;
+    grid-column: 1;
+    position: relative;
+    z-index: 1;
+    border-radius: var(--kit-face-radius);
+    background-image: linear-gradient(45deg, color-mix(in srgb, var(--glow) 70%, var(--image-paper)), var(--glow));
+    box-shadow: var(--kit-rim);
+    transition-property: none;
+    transition-duration: var(--duration-step);
+    transition-timing-function: var(--ease-out);
+
+    @media (--motion) {
+      transition-property: opacity;
+    }
+  }
+
+  .glass {
+    opacity: 0.6;
+    backdrop-filter: var(--kit-glass-blur);
+  }
+
+  .side {
+    grid-row: 1;
+    grid-column: 1;
+    border-radius: var(--kit-face-radius);
+    background-color: color-mix(in srgb, var(--glow) 62%, var(--night));
+    transition-property: none;
+    transition-duration: var(--duration-step);
+    transition-timing-function: var(--ease-out);
+
+    @media (--motion) {
+      transition-property: transform, opacity;
+    }
+  }
+
+  .unmade {
+    opacity: 0;
+  }
+
+  .tilt {
+    position: absolute;
+    inset: 0;
+    backdrop-filter: var(--kit-tilt-blur);
+    mask-image: var(--kit-tilt-mask);
+    opacity: 0;
+    pointer-events: none;
+    transition-property: none;
+    transition-duration: var(--duration-step);
+    transition-timing-function: var(--ease-out);
+
+    @media (--motion) {
+      transition-property: opacity;
+    }
+  }
+
+  .tilted {
+    opacity: 1;
+  }
+</style>

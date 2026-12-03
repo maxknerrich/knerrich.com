@@ -1,50 +1,7 @@
-<script module lang="ts">
-  import * as stylex from "@stylexjs/stylex";
-  import { color, font, media, motion, radius, rollMarker, space } from "#lib/styles/tokens.stylex.ts";
-
-  const list = stylex.create({
-    firstRow: {
-      borderBlockStartWidth: { default: 1, ":first-child": 0 },
-    },
-    group: {
-      marginBlockStart: { default: space["--space-48"], ":first-child": 0 },
-    },
-    rows: {
-      marginBlockStart: space["--space-8"],
-    },
-    row: {
-      display: "flex",
-      flexWrap: "wrap",
-      justifyContent: "space-between",
-      alignItems: "baseline",
-      columnGap: space["--space-24"],
-      rowGap: space["--space-2"],
-      paddingBlock: { default: space["--space-8"], [media.phone]: space["--space-12"] },
-      color: { default: color["--text"], ":hover": color["--glow"] },
-      textDecoration: "none",
-      borderRadius: radius["--radius-md"],
-      transitionProperty: { default: "none", [media.motion]: "color, box-shadow" },
-      transitionDuration: motion["--duration-base"],
-    },
-    meta: {
-      display: "inline-flex",
-      fontFamily: font["--font-pixel"],
-      alignItems: "end",
-      gap: space["--space-8"],
-      whiteSpace: "nowrap",
-    },
-    roomy: {
-      rowGap: space["--space-4"],
-      paddingBlock: { default: space["--space-32"], [media.phone]: space["--space-24"] },
-    },
-  });
-</script>
-
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { playInTurn } from "#lib/in-view.ts";
   import type { WritingEntry } from "#lib/server/content.ts";
-  import { glass, scroll, site, type } from "#lib/styles/shared.ts";
   import Roll from "./Roll.svelte";
   import Stage from "./Stage.svelte";
 
@@ -67,17 +24,17 @@
 </script>
 
 {#each groups as [year, items] (year)}
-  <section {...stylex.attrs(list.group)} aria-label={year || undefined}>
-    {#if year}<h2 {@attach playRow} {...stylex.attrs(type.small, type.muted, scroll.reveal)}>{year}</h2>{/if}
-    <ol {...stylex.attrs(site.plainList, compact ? list.rows : site.rows)}>
+  <section class="group" aria-label={year || undefined}>
+    {#if year}<h2 {@attach playRow} class="type-small type-muted scroll-reveal">{year}</h2>{/if}
+    <ol class={["site-plain-list", compact ? "rows" : "site-rows"]}>
       {#each items as entry (entry.slug)}
-        <li {@attach playRow} {...stylex.attrs(!compact && site.row, !compact && list.firstRow, scroll.reveal)}>
+        <li {@attach playRow} class={[!compact && "site-row", !compact && "first-row", "scroll-reveal"]}>
           <a
             href={resolve("/writing/[slug]", { slug: entry.slug })}
-            {...stylex.attrs(list.row, !compact && list.roomy, glass.focus, !compact && rollMarker)}
+            class={["row", !compact && "roomy", "glass-focus", !compact && "roll"]}
           >
-            <span {...stylex.attrs(compact ? type.body : type.lead)}>{#if compact}{entry.title}{:else}<Roll>{entry.title}</Roll>{/if}</span>
-            <span {...stylex.attrs(list.meta, type.small, compact ? type.muted : type.secondary)}>
+            <span class={[compact ? "type-body" : "type-lead"]}>{#if compact}{entry.title}{:else}<Roll>{entry.title}</Roll>{/if}</span>
+            <span class={["meta", "type-small", compact ? "type-muted" : "type-secondary"]}>
               <Stage stage={entry.stage} /> {#if entry.updated}·
                 <time datetime={entry.updated}>{format(entry.updated)}</time>{/if}
             </span>
@@ -87,3 +44,69 @@
     </ol>
   </section>
 {/each}
+
+<style>
+  .first-row {
+    border-block-start-width: 1px;
+
+    &:first-child {
+      border-block-start-width: 0;
+    }
+  }
+
+  .group {
+    margin-block-start: var(--space-48);
+
+    &:first-child {
+      margin-block-start: 0;
+    }
+  }
+
+  .rows {
+    margin-block-start: var(--space-8);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: var(--space-24);
+    row-gap: var(--space-2);
+    padding-block: var(--space-8);
+    color: var(--text);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    transition-property: none;
+    transition-duration: var(--duration-base);
+
+    @media (--phone) {
+      padding-block: var(--space-12);
+    }
+
+    &:hover {
+      color: var(--glow);
+    }
+
+    @media (--motion) {
+      transition-property: color, box-shadow;
+    }
+  }
+
+  .meta {
+    display: inline-flex;
+    font-family: var(--font-pixel);
+    align-items: end;
+    gap: var(--space-8);
+    white-space: nowrap;
+  }
+
+  .roomy {
+    row-gap: var(--space-4);
+    padding-block: var(--space-32);
+
+    @media (--phone) {
+      padding-block: var(--space-24);
+    }
+  }
+</style>

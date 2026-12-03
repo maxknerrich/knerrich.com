@@ -1,42 +1,5 @@
 <script module lang="ts">
-  import * as stylex from "@stylexjs/stylex";
-  import { color, media, motion } from "#lib/styles/tokens.stylex.ts";
-
-  const letterIn = stylex.keyframes({
-    "0%": { color: color["--text-dim"] },
-    "35%": { color: color["--glow"] },
-    "100%": { color: color["--text-secondary"] },
-  });
-
-  const letterOut = stylex.keyframes({
-    from: { color: color["--text-secondary"] },
-    to: { color: color["--text-dim"] },
-  });
-
-  const typed = stylex.create({
-    letter: {
-      color: { default: null, [media.entrance]: color["--text-dim"] },
-    },
-    on: {
-      color: color["--text-secondary"],
-      animationName: { default: "none", [media.entrance]: letterIn },
-      animationDuration: motion["--duration-letter"],
-      animationTimingFunction: "ease-out",
-      animationFillMode: "both",
-    },
-    off: {
-      animationName: { default: "none", [media.entrance]: letterOut },
-      animationDuration: motion["--duration-letter"],
-      animationTimingFunction: "ease-out",
-      animationFillMode: "both",
-    },
-  });
-
-  const looks = {
-    plain: stylex.attrs(typed.letter).class ?? "",
-    on: stylex.attrs(typed.letter, typed.on).class ?? "",
-    off: stylex.attrs(typed.letter, typed.off).class ?? "",
-  };
+  const looks = { plain: "letter", on: "letter on", off: "letter off" };
 
   const escape = (letter: string) => letter.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
 </script>
@@ -44,7 +7,6 @@
 <script lang="ts">
   import type { Attachment } from "svelte/attachments";
   import { followScroll } from "#lib/scroll-follow.ts";
-  import { type } from "#lib/styles/shared.ts";
 
   let { text }: { text: string } = $props();
 
@@ -79,4 +41,59 @@
   };
 </script>
 
-<span {@attach typeOnScroll} {...stylex.attrs(type.secondary)}>{@html markup}</span>
+<span {@attach typeOnScroll} class="letters type-secondary">{@html markup}</span>
+
+<style>
+  @keyframes letter-in {
+    0% {
+      color: var(--text-dim);
+    }
+
+    35% {
+      color: var(--glow);
+    }
+
+    100% {
+      color: var(--text-secondary);
+    }
+  }
+
+  @keyframes letter-out {
+    from {
+      color: var(--text-secondary);
+    }
+
+    to {
+      color: var(--text-dim);
+    }
+  }
+
+  .letters :global(.letter) {
+    @media (--entrance) {
+      color: var(--text-dim);
+    }
+  }
+
+  .letters :global(.on) {
+    color: var(--text-secondary);
+    animation-name: none;
+    animation-duration: var(--duration-letter);
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+
+    @media (--entrance) {
+      animation-name: letter-in;
+    }
+  }
+
+  .letters :global(.off) {
+    animation-name: none;
+    animation-duration: var(--duration-letter);
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+
+    @media (--entrance) {
+      animation-name: letter-out;
+    }
+  }
+</style>

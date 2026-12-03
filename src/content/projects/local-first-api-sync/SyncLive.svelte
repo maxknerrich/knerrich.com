@@ -16,7 +16,7 @@
 </script>
 
 <script lang="ts">
-  import * as stylex from "@stylexjs/stylex";
+  import "#lib/styles/board.css";
   import type { Attachment } from "svelte/attachments";
   import Icon from "#lib/icons/Icon.svelte";
   import pixelList from "#lib/icons/pixel-list.svg?raw";
@@ -25,9 +25,7 @@
   import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
   import pixelSync from "#lib/icons/pixel-sync.svg?raw";
   import Playback from "#lib/Playback.svelte";
-  import { type } from "#lib/styles/shared.ts";
   import type { EmbedProps } from "#lib/embeds/props.ts";
-  import { board } from "#lib/styles/board.ts";
 
   let { loop = true }: EmbedProps<"sync-live"> = $props();
 
@@ -83,69 +81,69 @@
 </script>
 
 {#snippet head(icon: string, label: string, meta?: string)}
-  <header {...stylex.attrs(board.head, type.caps)}>
-    <Icon svg={icon} style={board.icon} />{label}
-    {#if meta}<span {...stylex.attrs(board.meta)}>{meta}</span>{/if}
+  <header class="board-head type-caps">
+    <Icon svg={icon} class="board-icon" />{label}
+    {#if meta}<span class="board-meta">{meta}</span>{/if}
   </header>
 {/snippet}
 
 {#snippet row(key: string, value: string, glow: Attachment<Element>)}
-  <div {...stylex.attrs(board.field, board.stack)}>
-    <span {@attach glow} {...stylex.attrs(board.glow)}></span>
-    <span {...stylex.attrs(board.key)}>{key}</span>
-    <span {...stylex.attrs(board.value)}>{value}</span>
+  <div class="board-field board-stack">
+    <span {@attach glow} class="board-glow"></span>
+    <span class="board-key">{key}</span>
+    <span class="board-value">{value}</span>
   </div>
 {/snippet}
 
 {#snippet link(windows: (readonly [number, number])[], packets: Attachment<Element>[])}
-  <span {...stylex.attrs(board.link)} aria-hidden="true">
-    <span {@attach flowing(windows)} {...stylex.attrs(board.beam)}></span>
-    <span {...stylex.attrs(board.end, board.from)}></span>
-    <span {...stylex.attrs(board.end, board.to)}></span>
-    {#each packets as packet, i (i)}<span {@attach packet} {...stylex.attrs(board.packet)}></span>{/each}
+  <span class="board-link" aria-hidden="true">
+    <span {@attach flowing(windows)} class="board-beam"></span>
+    <span class="board-end board-from"></span>
+    <span class="board-end board-to"></span>
+    {#each packets as packet, i (i)}<span {@attach packet} class="board-packet"></span>{/each}
   </span>
 {/snippet}
 
 <Playback title="Every write is logged where it's saved" detail="then synced with the API in the background">
   <div
-    {...stylex.attrs(board.row)}
+    class="board-row"
     role="img"
     aria-label="The app writes to its own database, and each write is logged there too. The sync layer pulls from the API, sorts and merges the changes, pushes them, applies them to the database and clears the log, again and again"
   >
-    <section {...stylex.attrs(board.panel)}>
+    <section class="board-panel">
       {@render head(pixelLaptop, "App")}
-      <div {...stylex.attrs(board.body)}>
+      <div class="board-body">
         {#each app as action, i (action)}
           {@render row(action.split(" ")[0] ?? "", action.split(" ")[1] ?? "", between(at.writes[i]?.[0] ?? 0, at.writes[i]?.[1] ?? 0))}
         {/each}
       </div>
     </section>
     {@render link([...at.writes], at.writes.map((window) => travel(window)))}
-    <section {...stylex.attrs(board.panel)}>
+    <section class="board-panel">
       {@render head(pixelDatabase, "Database")}
-      <div {...stylex.attrs(board.body)}>
+      <div class="board-body">
         {@render row("table", "issues", between(at.writes[0][1], at.apply[1]))}
       </div>
-      <p {...stylex.attrs(board.section, type.caps)}><Icon svg={pixelList} style={board.icon} />Write-log</p>
-      <div {...stylex.attrs(board.body)}>
+      <p class="board-section type-caps"><Icon svg={pixelList} class="board-icon" />Write-log</p>
+      <div class="board-body">
         {#each at.writes as window, i (i)}
           {@render row(`#${i + 1}`, app[i]?.split(" ")[1] ?? "", between(window[1], at.cleared))}
         {/each}
       </div>
     </section>
     {@render link([at.pull, at.apply], [travel([at.pull[0], at.pull[1]]), travel(at.apply, true)])}
-    <section {...stylex.attrs(board.panel)}>
+    <section class="board-panel">
       {@render head(pixelSync, "Sync layer")}
-      <div {...stylex.attrs(board.body)}>
+      <div class="board-body">
         {#each syncSteps as name, i (name)}
           {@render row(String(i + 1).padStart(2, "0"), name, between(at.sync[i] ?? 0, at.sync[i + 1] ?? 0))}
         {/each}
       </div>
     </section>
     {@render link([at.pull, at.push], [travel(at.pull, true), travel(at.push)])}
-    <section {...stylex.attrs(board.panel)}>
+    <section class="board-panel">
       {@render head(pixelGithub, "GitHub API")}
-      <div {...stylex.attrs(board.body)}>
+      <div class="board-body">
         {@render row("GET", "/issues?since", between(at.pull[0] - 0.02, at.pull[1]))}
         {@render row("PATCH", "/issues/7", between(at.push[1], at.push[1] + 0.1))}
       </div>

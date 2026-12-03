@@ -1,5 +1,4 @@
 <script lang="ts">
-  import * as stylex from "@stylexjs/stylex";
   import { resolve } from "$app/paths";
   import BrandGlow from "#lib/BrandGlow.svelte";
   import Button from "#lib/Button.svelte";
@@ -16,12 +15,9 @@
   import porsche from "#lib/logos/porsche.svg?raw";
   import tldraw from "#lib/logos/tldraw.svg?raw";
   import type { Attachment } from "svelte/attachments";
-  import { glass, reveal, scroll, site, type } from "#lib/styles/shared.ts";
-  import { cardMarker, rollMarker } from "#lib/styles/tokens.stylex.ts";
   import Roll from "#lib/Roll.svelte";
   import WritingList from "#lib/WritingList.svelte";
   import type { PageProps } from "./$types";
-  import { landing } from "./landing.styles";
 
   let { data }: PageProps = $props();
   const headline = "I design and engineer software, from sync engines to car dashboards.";
@@ -170,23 +166,23 @@
 </svelte:head>
 
 {#snippet tagList(tags: readonly string[])}
-  <ul aria-label="Tags" {...stylex.attrs(site.plainList, landing.inline, landing.tags, type.small)}>
+  <ul aria-label="Tags" class="site-plain-list inline tags type-small">
     {#each tags as tag (tag)}
-      <li {...stylex.attrs(landing.tag)}>{tag}</li>
+      <li class="tag">{tag}</li>
     {/each}
   </ul>
 {/snippet}
 
 {#snippet rows(items: { dates: string; role: string; org: string; description?: string }[])}
-  <dl {...stylex.attrs(site.plainList, site.rows)}>
+  <dl class="site-plain-list site-rows">
     {#each items as item (item.role)}
-      <div {@attach playInView} {...stylex.attrs(site.row, landing.experience, scroll.reveal)}>
-        <dt {...stylex.attrs(landing.dates, type.small, type.muted)}>{item.dates}</dt>
+      <div {@attach playInView} class="site-row experience scroll-reveal">
+        <dt class="dates type-small type-muted">{item.dates}</dt>
         <dd>
-          <p {...stylex.attrs(type.lead)}>{item.role}</p>
-          <p {...stylex.attrs(landing.org, type.body, type.secondary)}>{item.org}</p>
+          <p class="type-lead">{item.role}</p>
+          <p class="org type-body type-secondary">{item.org}</p>
           {#if item.description}
-            <p {...stylex.attrs(landing.role, type.body, type.muted)}>{item.description}</p>
+            <p class="role type-body type-muted">{item.description}</p>
           {/if}
         </dd>
       </div>
@@ -194,24 +190,24 @@
   </dl>
 {/snippet}
 
-<main id="main" tabindex="-1" {...stylex.attrs(site.content)}>
-  <section aria-labelledby="intro" {...stylex.attrs(landing.hero)}>
-    <p {...stylex.attrs(landing.statement, type.h3, scroll.reveal, scroll.now, reveal.delay("500ms"))}>
+<main id="main" tabindex="-1" class="site-content">
+  <section aria-labelledby="intro" class="hero">
+    <p class="statement type-h3 scroll-reveal scroll-now" style:--reveal-delay="500ms">
       I set teams up to build with agents. Freelance design engineer.
     </p>
-    <div {...stylex.attrs(landing.heroBottom)}>
+    <div class="hero-bottom">
       {#if stickers}<stickers.Stickers hydrated={stickers.hydrated} />{/if}
-      <div {...stylex.attrs(landing.heroMeta, type.small, scroll.reveal, scroll.now, reveal.delay("650ms"))}>
-        <p data-pin="place" {...stylex.attrs(landing.inline, landing.place, type.secondary)}>Sydney, AU</p>
-        <div {...stylex.attrs(landing.inline, landing.heroPlace)}>
-          <p {...stylex.attrs(type.secondary)}>Available worldwide</p>
-          <a href="#about" {@attach pauseOffscreen} {...stylex.attrs(site.link, landing.shimmer, glass.focus)}
+      <div class="hero-meta type-small scroll-reveal scroll-now" style:--reveal-delay="650ms">
+        <p data-pin="place" class="inline place type-secondary">Sydney, AU</p>
+        <div class="inline hero-place">
+          <p class="type-secondary">Available worldwide</p>
+          <a href="#about" {@attach pauseOffscreen} class="site-link shimmer glass-focus"
             >Scroll to explore ↓</a
           >
         </div>
       </div>
-      <h1 id="intro" {...stylex.attrs(type.display, reveal.focus)}>
-        I design and engineer software, <span {...stylex.attrs(type.secondary)}>from sync engines to car dashboards.</span>
+      <h1 id="intro" class="type-display reveal-focus">
+        I design and engineer software, <span class="type-secondary">from sync engines to car dashboards.</span>
       </h1>
     </div>
   </section>
@@ -219,63 +215,63 @@
   <section
     id="about"
     aria-labelledby="about-heading"
-    {...stylex.attrs(landing.section, landing.column)}
+    class="section column"
   >
-    <h2 id="about-heading" {@attach playInView} {...stylex.attrs(type.small, type.muted, scroll.reveal)}>About</h2>
-    <div {...stylex.attrs(landing.columns, landing.aboutColumns)}>
-      <p {@attach playInView} {...stylex.attrs(type.lead, scroll.reveal)}>
+    <h2 id="about-heading" {@attach playInView} class="type-small type-muted scroll-reveal">About</h2>
+    <div class="columns about-columns">
+      <p {@attach playInView} class="type-lead scroll-reveal">
         At Porsche, I built prototyping design systems and worked on the Macan's infotainment
         experience. <TypeIn
           text="My interest in local-first software shaped my thesis on bidirectional sync with REST APIs."
         />
       </p>
-      <p {@attach playInView} {...stylex.attrs(type.body, type.secondary, scroll.reveal, scroll.later)}>
+      <p {@attach playInView} class="type-body type-secondary scroll-reveal scroll-later">
         Today, I set teams up to build with agents, and I design and build software for clients worldwide.
       </p>
     </div>
     <ul
       aria-label="Companies I've worked with"
       {@attach playInView}
-      {...stylex.attrs(site.plainList, landing.inline, landing.logos, landing.trusted, type.secondary, scroll.reveal)}
+      class="site-plain-list inline logos trusted type-secondary scroll-reveal"
     >
-      <li {...stylex.attrs(landing.logoItem)}>
-        <Icon svg={tldraw} label="tldraw" style={landing.trustedLogo} />
+      <li class="logo-item">
+        <Icon svg={tldraw} label="tldraw" class="trusted-logo" />
       </li>
-      <li {...stylex.attrs(landing.logoItem)}>
-        <Icon svg={lwWorks} label="lw.works" style={landing.trustedLogo} />
+      <li class="logo-item">
+        <Icon svg={lwWorks} label="lw.works" class="trusted-logo" />
       </li>
-      <li {...stylex.attrs(landing.logoItem)}>
-        <Icon svg={porsche} label="Porsche" style={[landing.trustedLogo, landing.porscheLogo]} />
+      <li class="logo-item">
+        <Icon svg={porsche} label="Porsche" class="trusted-logo porsche-logo" />
       </li>
     </ul>
   </section>
 
-  <section id="work" aria-labelledby="work-heading" {...stylex.attrs(landing.section)}>
-    <div {...stylex.attrs(landing.column)}>
-      <h2 id="work-heading" {@attach playInView} {...stylex.attrs(type.h1, scroll.reveal)}>
+  <section id="work" aria-labelledby="work-heading" class="section">
+    <div class="column">
+      <h2 id="work-heading" {@attach playInView} class="type-h1 scroll-reveal">
         Selected work. <TypeIn text="Projects I'm proud of." />
       </h2>
-      <div {...stylex.attrs(landing.columns)}>
-        <p {@attach playInView} {...stylex.attrs(type.lead, scroll.reveal)}>
-          I work with agencies and product teams <span {...stylex.attrs(type.secondary)}
+      <div class="columns">
+        <p {@attach playInView} class="type-lead scroll-reveal">
+          I work with agencies and product teams <span class="type-secondary"
             >across software development, UX, and interface design.</span
           >
         </p>
-        <p {@attach playInView} {...stylex.attrs(type.body, type.secondary, scroll.reveal, scroll.later)}>
+        <p {@attach playInView} class="type-body type-secondary scroll-reveal scroll-later">
           From 3D illustrations for tldraw to the infotainment in a Porsche.
         </p>
       </div>
     </div>
 
-    <ul {@attach growOnScroll} {...stylex.attrs(site.plainList, landing.grid, landing.grow)}>
+    <ul {@attach growOnScroll} class="site-plain-list grid grow">
       {#each data.projects as project, i (project.slug)}
-        <li {@attach playInView} {...stylex.attrs(scroll.reveal, i % 2 === 1 && scroll.later)}>
+        <li {@attach playInView} class={["scroll-reveal", i % 2 === 1 && "scroll-later"]}>
           <a
             id={`project-${project.slug}`}
             href={resolve("/projects/[slug]", { slug: project.slug })}
             aria-labelledby={`project-${project.slug}-title`}
             aria-describedby={`project-${project.slug}-meta`}
-            {@attach driftOnScroll} {...stylex.attrs(cardMarker, rollMarker, glass.edge, glass.card, landing.project, landing.imageProject)}
+            {@attach driftOnScroll} class="roll glass-edge glass-card project image-project"
           >
             <enhanced:img
               src={project.card}
@@ -283,14 +279,14 @@
               sizes="(max-width: 600px) 100vw, 50vw"
               loading="lazy"
               decoding="async"
-              {...stylex.attrs(landing.image, landing.parallax)}
+              class="image parallax"
             />
             {@render tagList(project.services)}
-            <div {...stylex.attrs(landing.caption)}>
-              <h3 id={`project-${project.slug}-title`} {...stylex.attrs(type.h3)}>
+            <div class="caption">
+              <h3 id={`project-${project.slug}-title`} class="type-h3">
                 <Roll hover="Open case study">{project.title}</Roll>
               </h3>
-              <p id={`project-${project.slug}-meta`} {...stylex.attrs(type.small, type.secondary)}>
+              <p id={`project-${project.slug}-meta`} class="type-small type-secondary">
                 {project.industry} · {project.year}
               </p>
             </div>
@@ -303,18 +299,18 @@
   <section
     id="writing"
     aria-labelledby="writing-heading"
-    {...stylex.attrs(landing.section, landing.column)}
+    class="section column"
   >
-    <h2 id="writing-heading" {@attach playInView} {...stylex.attrs(type.h2, scroll.reveal)}>
+    <h2 id="writing-heading" {@attach playInView} class="type-h2 scroll-reveal">
       Writing. <TypeIn text="Notes I keep tending." />
     </h2>
     {#if data.recent.length}
       <WritingList entries={data.recent} />
-      <div {@attach playInView} {...stylex.attrs(scroll.reveal)}>
+      <div {@attach playInView} class="scroll-reveal">
         <Button href={resolve("/writing")}>All writing</Button>
       </div>
     {:else}
-      <p {@attach playInView} {...stylex.attrs(landing.action, type.lead, type.secondary, scroll.reveal)}>
+      <p {@attach playInView} class="action type-lead type-secondary scroll-reveal">
         The first pieces are coming soon.
       </p>
     {/if}
@@ -323,45 +319,45 @@
   <section
     id="experience"
     aria-labelledby="experience-heading"
-    {...stylex.attrs(landing.section, landing.column)}
+    class="section column"
   >
-    <h2 id="experience-heading" {@attach playInView} {...stylex.attrs(type.h2, scroll.reveal)}>
+    <h2 id="experience-heading" {@attach playInView} class="type-h2 scroll-reveal">
       Experience. <TypeIn text="Where I've worked." />
     </h2>
     {@render rows(experience)}
-    <h3 {@attach playInView} {...stylex.attrs(landing.education, type.h3, scroll.reveal)}>Education</h3>
+    <h3 {@attach playInView} class="education type-h3 scroll-reveal">Education</h3>
     {@render rows(education)}
   </section>
 
-  <section id="contact" aria-labelledby="contact-heading" {...stylex.attrs(landing.contact, landing.column)}>
-    <div {...stylex.attrs(landing.glow)}><BrandGlow /></div>
-    <h2 id="contact-heading" {@attach playInView} {...stylex.attrs(type.h1, scroll.reveal)}>
+  <section id="contact" aria-labelledby="contact-heading" class="contact column">
+    <div class="glow"><BrandGlow /></div>
+    <h2 id="contact-heading" {@attach playInView} class="type-h1 scroll-reveal">
       Work with me. <TypeIn text="Two ways to start." />
     </h2>
-    <ul {...stylex.attrs(site.plainList, landing.offers)}>
+    <ul class="site-plain-list offers">
       {#each offers as offer, i (offer.id)}
-        <li {@attach playInView} {...stylex.attrs(landing.offerItem, scroll.reveal, i % 2 === 1 && scroll.later)}>
+        <li {@attach playInView} class={["offer-item", "scroll-reveal", i % 2 === 1 && "scroll-later"]}>
           <a
             href={`${MAILTO}?subject=${encodeURIComponent(offer.subject)}`}
             aria-labelledby={`offer-${offer.id} offer-${offer.id}-action`}
             aria-describedby={`offer-${offer.id}-pitch`}
             data-offer={offer.id}
-            {...stylex.attrs(cardMarker, rollMarker, glass.edge, glass.card, landing.offer)}
+            class="roll glass-edge glass-card offer"
           >
-            <span data-pin={`offer-${offer.id}`} {...stylex.attrs(landing.stickerPin)}></span>
-            <p {...stylex.attrs(landing.tag, landing.offerTag, type.small)}>{offer.kicker}</p>
-            <h3 id={`offer-${offer.id}`} {...stylex.attrs(type.h3)}>{offer.title}</h3>
-            <p id={`offer-${offer.id}-pitch`} {...stylex.attrs(type.body, type.secondary)}>{offer.pitch}</p>
-            <ul {...stylex.attrs(site.plainList, landing.points)}>
+            <span data-pin={`offer-${offer.id}`} class="sticker-pin"></span>
+            <p class="tag offer-tag type-small">{offer.kicker}</p>
+            <h3 id={`offer-${offer.id}`} class="type-h3">{offer.title}</h3>
+            <p id={`offer-${offer.id}-pitch`} class="type-body type-secondary">{offer.pitch}</p>
+            <ul class="site-plain-list points">
               {#each offer.points as point (point.text)}
-                <li {...stylex.attrs(landing.point, type.body, type.secondary)}>
-                  <Icon svg={pixelCopied} style={landing.check} />
-                  <span>{#if point.term}<span {...stylex.attrs(landing.term)}>{point.term}:</span>{" "}{/if}{point.text}</span>
+                <li class="point type-body type-secondary">
+                  <Icon svg={pixelCopied} class="check" />
+                  <span>{#if point.term}<span class="term">{point.term}:</span>{" "}{/if}{point.text}</span>
                 </li>
               {/each}
             </ul>
-            <span id={`offer-${offer.id}-action`} {...stylex.attrs(landing.offerAction, type.body)}>
-              <Icon svg={arrow} style={glass.icon} />
+            <span id={`offer-${offer.id}-action`} class="offer-action type-body">
+              <Icon svg={arrow} class="glass-icon" />
               <Roll hover={EMAIL}>Contact me</Roll>
             </span>
           </a>
@@ -370,3 +366,437 @@
     </ul>
   </section>
 </main>
+
+<style>
+  @keyframes shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+
+    60% {
+      background-position: 0% 0;
+    }
+
+    100% {
+      background-position: 0% 0;
+    }
+  }
+
+  .inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(100svh - var(--landing-header-height));
+    padding-block-start: var(--hero-space);
+    padding-block-end: var(--nav-clearance);
+  }
+
+  .statement {
+    max-inline-size: 28.75rem;
+    margin-inline-start: 50%;
+
+    @media (--phone) {
+      margin-inline-start: 0;
+    }
+  }
+
+  .hero-bottom {
+    margin-block-start: auto;
+    padding-block-start: var(--space-64);
+  }
+
+  .hero-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: baseline;
+    row-gap: var(--space-8);
+    margin-block-end: var(--space-40);
+
+    @media (--phone) {
+      grid-template-columns: 1fr;
+      margin-block-end: var(--space-24);
+    }
+  }
+
+  .hero-place {
+    justify-content: space-between;
+    column-gap: var(--space-24);
+    row-gap: var(--space-8);
+  }
+
+  .place {
+    gap: var(--space-12);
+  }
+
+  .shimmer {
+    color: transparent;
+    background-image: var(--shimmer);
+    background-size: 250% 100%;
+    background-position: 0% 0;
+    background-clip: text;
+    animation-name: none;
+    animation-duration: var(--duration-shimmer);
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+
+    &:hover {
+      color: transparent;
+    }
+
+    @media (--motion) {
+      animation-name: shimmer;
+    }
+  }
+
+  .section {
+    margin-block-start: var(--landing-section-space);
+    scroll-margin-block-start: var(--space-40);
+  }
+
+  .column {
+    max-inline-size: var(--text-column);
+    margin-inline: auto;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 32.1875rem) minmax(0, 17.8125rem);
+    justify-content: space-between;
+    gap: var(--space-24);
+    margin-block-start: var(--intro-space);
+
+    @media (--phone) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .about-columns {
+    margin-block-start: var(--space-32);
+  }
+
+  .action {
+    margin-block-start: var(--space-64);
+
+    @media (--phone) {
+      margin-block-start: var(--space-48);
+    }
+  }
+
+  .trusted {
+    margin-block-start: var(--space-96);
+
+    @media (--phone) {
+      margin-block-start: var(--space-64);
+    }
+  }
+
+  .logos {
+    column-gap: var(--space-32);
+    row-gap: var(--space-16);
+  }
+
+  .logo-item {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+
+  .logo-item :global(.trusted-logo) {
+    display: block;
+    block-size: 1.25rem;
+    inline-size: auto;
+  }
+
+  .logo-item :global(.porsche-logo) {
+    block-size: 0.75rem;
+  }
+
+  .contact {
+    position: relative;
+    isolation: isolate;
+    padding-block-start: var(--landing-section-space);
+  }
+
+  .glow {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc((100% - calc(100cqi + 2 * var(--page-margin))) / 2);
+    z-index: -1;
+    inline-size: calc(100cqi + 2 * var(--page-margin));
+    block-size: calc(var(--landing-section-space) * 3);
+    mask-image: var(--glow-mask);
+  }
+
+  .offers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-20);
+    row-gap: var(--space-64);
+    margin-block-start: calc(var(--intro-space) + var(--space-24));
+
+    @media (--phone) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .offer-item {
+    display: grid;
+  }
+
+  .offer {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--space-16);
+    padding: var(--space-32);
+    color: var(--text);
+    text-decoration: none;
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: transparent;
+    --edge: var(--card-edge);
+    box-shadow: none;
+    transition-property: none;
+    transition-duration: var(--duration-slow);
+
+    @media (--phone) {
+      padding: var(--space-24);
+    }
+
+    &:hover {
+      color: var(--text);
+      --edge: var(--secondary-hover-edge);
+      box-shadow: var(--secondary-glow);
+    }
+
+    &:focus-visible {
+      --edge: var(--secondary-hover-edge);
+      box-shadow: var(--secondary-glow);
+    }
+
+    @media (--motion) {
+      transition-property: box-shadow;
+    }
+  }
+
+  .offer-tag {
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+
+  .sticker-pin {
+    position: absolute;
+    inset-block-start: 0.25rem;
+    inset-inline-end: 3.75rem;
+
+    @media (--phone) {
+      inset-block-start: 0.375rem;
+      inset-inline-end: 2.75rem;
+    }
+  }
+
+  .points {
+    display: grid;
+    align-self: stretch;
+    gap: var(--space-12);
+    margin-block-start: var(--space-8);
+    padding-block-start: var(--space-20);
+    border-block-start-width: 1px;
+    border-block-start-style: solid;
+    border-block-start-color: var(--hairline);
+  }
+
+  .point {
+    display: grid;
+    grid-template-columns: 1.125rem minmax(0, 1fr);
+    column-gap: var(--space-12);
+  }
+
+  .point :global(.check) {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin-block-start: var(--space-2);
+    color: var(--glow);
+  }
+
+  .term {
+    color: var(--text);
+  }
+
+  .offer-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin-block-start: auto;
+    padding-block-start: var(--space-32);
+
+    @media (--phone) {
+      padding-block-start: var(--space-24);
+    }
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-20);
+    margin-block-start: var(--intro-space);
+
+    @media (--phone) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .project {
+    display: block;
+    scroll-margin-block-start: var(--space-40);
+    overflow: hidden;
+    color: var(--text);
+    text-decoration: none;
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: transparent;
+    --edge: var(--card-edge);
+    box-shadow: none;
+
+    &:hover {
+      color: var(--text);
+      --edge: var(--secondary-hover-edge);
+      box-shadow: var(--secondary-glow);
+    }
+
+    &:focus-visible {
+      --edge: var(--secondary-hover-edge);
+      box-shadow: var(--secondary-glow);
+    }
+  }
+
+  .image-project {
+    aspect-ratio: 670 / 738;
+
+    @media (--phone) {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  .image {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transform: scale(1.06);
+    transition-property: none;
+    transition-duration: var(--duration-zoom);
+    transition-timing-function: var(--ease-out);
+
+    .project:is(:hover, :focus-visible) & {
+      transform: scale(1);
+    }
+
+    @media (--motion) {
+      transition-property: transform;
+    }
+  }
+
+  .tags {
+    position: absolute;
+    inset-block-start: 1.5rem;
+    inset-inline: 1.5rem;
+    justify-content: end;
+    gap: var(--space-8);
+
+    @media (--phone) {
+      inset-block-start: 1rem;
+      inset-inline: 1rem;
+    }
+  }
+
+  .tag {
+    display: flex;
+    align-items: center;
+    block-size: 2.5rem;
+    padding-inline: var(--space-16);
+    border-radius: var(--radius-md);
+    background-color: var(--pill);
+    backdrop-filter: blur(10px);
+
+    @media (--phone) {
+      block-size: 2rem;
+      padding-inline: var(--space-12);
+    }
+  }
+
+  .caption {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    gap: var(--space-4);
+    min-block-size: 50%;
+    padding: var(--space-32);
+    background-image: var(--scrim);
+
+    @media (--phone) {
+      padding: var(--space-24);
+    }
+  }
+
+  .experience {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 41.25rem);
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding-block: var(--space-32);
+
+    @media (--phone) {
+      grid-template-columns: 1fr;
+      padding-block: var(--space-24);
+    }
+  }
+
+  .dates {
+    padding-block-start: var(--space-4);
+  }
+
+  .org {
+    margin-block-start: var(--space-8);
+  }
+
+  .role {
+    margin-block-start: var(--space-12);
+  }
+
+  .education {
+    margin-block-start: var(--space-160);
+
+    @media (--phone) {
+      margin-block-start: var(--space-96);
+    }
+  }
+
+  .grow {
+    inline-size: max(100%, 100cqi + 2 * var(--page-margin) - 2 * var(--bleed-margin));
+    margin-inline: calc((100% - max(100%, 100cqi + 2 * var(--page-margin) - 2 * var(--bleed-margin))) / 2);
+    transform-origin: 50% 0;
+
+    @media (--motion) {
+      will-change: scale;
+    }
+  }
+
+  .parallax {
+    inset-block: calc(var(--parallax) * -1);
+    block-size: calc(100% + var(--parallax) * 2);
+
+    @media (--motion) {
+      will-change: translate;
+    }
+  }
+</style>

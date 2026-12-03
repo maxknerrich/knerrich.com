@@ -47,6 +47,7 @@
     --social-fill: rgb(255 255 255 / 0.06);
     --solid-social-fill: linear-gradient(var(--social-fill), var(--social-fill)), var(--night);
     --glow: rgb(42 212 121);
+    --opaque: #000;
 
     --font-switzer: "Switzer", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
@@ -54,6 +55,7 @@
     --type-body: 1rem;
     --type-small: 0.875rem;
     --type-caption: 0.75rem;
+    --space-1: 0.0625rem;
     --space-4: 0.25rem;
     --space-12: 0.75rem;
     --space-16: 1rem;
@@ -124,6 +126,7 @@
     background: var(--night);
     color: var(--text);
     font-family: var(--font-switzer);
+    /* styles-allow-raw */
     font-size: 16px;
     font-weight: 500;
     line-height: 1.3;
@@ -192,7 +195,7 @@
     background-position: center top;
     mask-image: radial-gradient(
       circle farthest-corner at var(--grid-x) var(--grid-y),
-      #000 calc(var(--card-width) * 0.3),
+      var(--opaque) calc(var(--card-width) * 0.3),
       var(--grid-edge)
     );
     pointer-events: none;
@@ -214,7 +217,7 @@
     pointer-events: none;
   }
 
-  @media (width < 40rem) {
+  @media (--hi-narrow) {
     .stage-name {
       --name-art: url("./name-stacked.svg");
       --name-aspect: 530 / 468;
@@ -293,13 +296,13 @@
     opacity: 0;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media (--motion) {
     .stage-hint {
       transition: opacity var(--duration-hint) var(--ease-out);
     }
   }
 
-  @media (scripting: none) {
+  @media (--no-script) {
     .stage {
       display: none;
     }
@@ -322,7 +325,7 @@
     gap: var(--space-4);
   }
 
-  @media (scripting: enabled) {
+  @media (--script) {
     .identity {
       position: absolute;
       inline-size: 1px;
@@ -414,12 +417,12 @@
     content: "";
     position: absolute;
     inset: 0;
-    padding: 1px;
+    padding: var(--space-1);
     border-radius: inherit;
     background: var(--edge);
     mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
+      linear-gradient(var(--opaque) 0 0) content-box exclude,
+      linear-gradient(var(--opaque) 0 0);
     pointer-events: none;
   }
 
@@ -485,7 +488,7 @@
     color: var(--glow);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media (--motion) {
     .social,
     .link-title,
     .link-icon,
@@ -498,7 +501,7 @@
     }
   }
 
-  @media (width >= 64rem) {
+  @media (--hi-wide) {
     :root {
       --stage-inline: calc(
         min(100vw, var(--wide-max)) - 2 * var(--wide-gutter) - var(--side-column) - var(--wide-gap)

@@ -11,18 +11,13 @@
     "build": "vp build",
     "preview": "vp preview",
     "prepare": "svelte-kit sync && vp config --no-agent",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "lint": "effect-tsgo tsrs --noEmit --runExternalCode && TSRS_LINT_RUN_EXTERNAL_CODE=1 effect-tsgo vp lint",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --compiler-warnings css_unused_selector:error",
+    "lint": "effect-tsgo tsrs --noEmit --runExternalCode && TSRS_LINT_RUN_EXTERNAL_CODE=1 effect-tsgo vp lint && node tools/styles/lint.ts",
     "format": "vp fmt"
-  },
-  "dependencies": {
-    "@stylexjs/stylex": "^0.19.2"
   },
   "devDependencies": {
     "@effect/tsgo": "0.73.2",
     "@knerrich/markdown-content-mapper": "link:tools/markdown-content-mapper",
-    "@stylexjs/eslint-plugin": "0.19.2",
-    "@stylexjs/unplugin": "^0.19.2",
     "@sveltejs/adapter-static": "^4.0.0",
     "@sveltejs/enhanced-img": "^1.0.1",
     "@sveltejs/kit": "^3.4.0",
@@ -35,6 +30,7 @@
     "fontkit": "2.0.4",
     "hast-util-from-html": "^2.1.0",
     "hast-util-to-html": "^9.0.7",
+    "known-css-properties": "0.37.0",
     "magic-string": "0.30.21",
     "marked": "^18.2.1",
     "shiki": "^4.6.0",

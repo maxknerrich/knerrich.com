@@ -1,0 +1,64 @@
+.timing-away {
+  visibility: hidden;
+}
+
+.timing-canvas {
+  position: relative;
+}
+
+.timing-cell {
+  padding-block: var(--space-12);
+  padding-inline-end: var(--space-16);
+  border-block-end-width: 1px;
+  border-block-end-style: solid;
+  border-block-end-color: var(--hairline);
+  text-align: start;
+  font-weight: 400;
+}
+
+.timing-corner {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--space-8);
+  inset-inline-end: var(--space-8);
+}
+
+.timing-ghost {
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.timing-layer {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: start;
+  min-inline-size: 0;
+}
+
+.timing-numeric {
+  text-align: end;
+  font-family: var(--font-mono);
+}
+
+.timing-stage {
+  container-type: inline-size;
+  display: grid;
+  padding-block: var(--space-48);
+  padding-inline: var(--space-32);
+
+  @media (--phone) {
+    padding-inline: var(--box-pad);
+  }
+}
+
+.timing-strong {
+  color: var(--text);
+}
+
+.timing-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}

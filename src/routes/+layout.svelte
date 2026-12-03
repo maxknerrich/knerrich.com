@@ -1,59 +1,7 @@
-<script module lang="ts">
-  import '../app.css';
-  import * as stylex from '@stylexjs/stylex';
-  import { color, layout, media, motion, radius, space } from '#lib/styles/tokens.stylex.ts';
-
-  const shell = stylex.create({
-    root: {
-      position: 'relative',
-      isolation: 'isolate',
-      display: 'flex',
-      flexDirection: 'column',
-      minBlockSize: '100dvh',
-      backgroundColor: color['--night'],
-      fontWeight: 500,
-    },
-    page: {
-      display: 'flex',
-      flexDirection: 'column',
-      flexGrow: 1,
-      containerType: 'inline-size',
-      paddingInline: layout['--page-margin'],
-      paddingBlockEnd: { default: space['--space-128'], [media.phone]: space['--space-96'] },
-      backgroundColor: color['--night'],
-    },
-    skip: {
-      position: 'absolute',
-      zIndex: 20,
-      insetBlockStart: '1rem',
-      insetInlineStart: '1rem',
-      paddingBlock: space['--space-8'],
-      paddingInline: space['--space-16'],
-      borderRadius: radius['--radius-md'],
-      backgroundColor: color['--overlay'],
-      transform: { default: 'translateY(-200%)', ':focus': 'translateY(0)' },
-    },
-    header: {
-      position: 'relative',
-      zIndex: 1,
-      display: 'flex',
-      alignItems: 'center',
-      blockSize: layout['--landing-header-height'],
-    },
-    symbol: {
-      display: 'block',
-      inlineSize: 'auto',
-      blockSize: { default: '1.875rem', [media.phone]: '1.5rem' },
-    },
-  });
-
-  const navigated = stylex.createTheme(motion, {
-    '--duration-entrance': '0ms',
-    '--entrance-delay-scale': '0',
-  });
-</script>
-
 <script lang="ts">
+  import '../app.css';
+  import 'virtual:tokens.css';
+  import '#lib/styles/shared.css';
   import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation';
   import { resolve } from '$app/paths';
   import BottomBar from '#lib/BottomBar.svelte';
@@ -63,7 +11,6 @@
   import switzer from '../fonts/switzer-variable.woff2';
   import { soundSetting, warmOnFirstUse } from '#lib/sound.svelte.ts';
   import { onMount } from 'svelte';
-  import { glass, site } from '#lib/styles/shared.ts';
   import type { LayoutProps } from './$types';
 
   let { children }: LayoutProps = $props();
@@ -83,29 +30,20 @@
   afterNavigate(() => {
     document.documentElement.style.removeProperty('scroll-behavior');
   });
-
-  if (import.meta.env.DEV) {
-    $effect(() => {
-      void import('virtual:stylex:runtime');
-    });
-  }
 </script>
 
 <svelte:head>
   <link rel="alternate" type="application/atom+xml" title="Writing · Max Knerrich" href="/rss.xml" />
   <link rel="preload" href={switzer} as="font" type="font/woff2" crossorigin="anonymous" />
-  {#if import.meta.env.DEV}
-    <link rel="stylesheet" href="/virtual:stylex.css" />
-  {/if}
 </svelte:head>
 
-<div {...stylex.attrs(shell.root, hasNavigated && navigated)}>
-  <div {...stylex.attrs(shell.page)}>
-    <a {...stylex.attrs(shell.skip)} href="#main">Skip to content</a>
+<div class="root" class:navigated={hasNavigated}>
+  <div class="page">
+    <a class="skip" href="#main">Skip to content</a>
 
-    <header {...stylex.attrs(site.content, shell.header)}>
-      <a href={resolve('/')} aria-label="Knerrich, home" {...stylex.attrs(site.link, glass.focus)}>
-        <Mark mark={symbol} {...stylex.attrs(shell.symbol)} />
+    <header class="site-content header">
+      <a class="home site-link glass-focus" href={resolve('/')} aria-label="Knerrich, home">
+        <Mark mark={symbol} />
       </a>
     </header>
 
@@ -116,3 +54,68 @@
 
   <SiteFooter />
 </div>
+
+<style>
+  .root {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvh;
+    background-color: var(--night);
+    font-weight: 500;
+  }
+
+  .navigated {
+    --duration-entrance: 0ms;
+    --entrance-delay-scale: 0;
+  }
+
+  .page {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    container-type: inline-size;
+    padding-inline: var(--page-margin);
+    padding-block-end: var(--space-128);
+    background-color: var(--night);
+
+    @media (--phone) {
+      padding-block-end: var(--space-96);
+    }
+  }
+
+  .skip {
+    position: absolute;
+    z-index: 20;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    padding-block: var(--space-8);
+    padding-inline: var(--space-16);
+    border-radius: var(--radius-md);
+    background-color: var(--overlay);
+    transform: translateY(-200%);
+
+    &:focus {
+      transform: translateY(0);
+    }
+  }
+
+  .header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    block-size: var(--landing-header-height);
+  }
+
+  .home > :global(svg) {
+    display: block;
+    inline-size: auto;
+    block-size: 1.875rem;
+
+    @media (--phone) {
+      block-size: 1.5rem;
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
 import { whenIdle } from "#lib/idle.ts";
-import { timing } from "#lib/styles/tokens.stylex.ts";
+import { timing } from "#lib/styles/tokens.ts";
 
 const LOUDEST = 1.5;
 const KEY = "sound:quiet";

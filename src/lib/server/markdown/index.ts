@@ -3,7 +3,6 @@ import { fromHtml } from "hast-util-from-html";
 import { toHtml } from "hast-util-to-html";
 import { Effect } from "effect";
 import { Marked, walkTokens, type Token, type Tokens } from "marked";
-import { noteKinds, parts, prose } from "#lib/styles/prose.ts";
 import { ContentError } from "#lib/writing/frontmatter.ts";
 import type { NoteKind } from "#lib/writing/syntax.ts";
 import { codeBlock, type CodeBlock } from "./code.ts";
@@ -11,7 +10,7 @@ import { embedBlock, isEmbed, stepLinkProblem, stepLinksIn, type AnyEmbedBlock }
 import { imageProblems, useProcessedImages, withFigures } from "./figures.ts";
 import { footnoteExtensions, numberFootnotes } from "./footnotes.ts";
 import { collectHeadings, headingRenderer } from "./headings.ts";
-import { isElement, style } from "./html.ts";
+import { place } from "./html.ts";
 import { groupKeys, linkData } from "./inline.ts";
 import { note, noteProblems } from "./notes.ts";
 
@@ -30,17 +29,13 @@ function renderHtml(tokens: Token[], opening: boolean, { figures, source }: Opti
   for (const [index, { block, kind }] of blocks.entries()) {
     linkData(block);
     groupKeys(block);
-    if (kind) {
-      style(block, prose.box, noteKinds[kind]);
-      for (const child of block.children)
-        if (isElement(child)) style(child, undefined, parts.inNote);
-    } else {
-      style(
+    if (kind) place(block, "prose-box", "glass-edge");
+    else
+      place(
         block,
-        block.tagName === "figure" ? (figures === "box" ? prose.box : prose.wide) : prose.column,
-        opening && index === 0 && block.tagName === "p" ? prose.lead : undefined,
+        block.tagName === "figure" ? `prose-${figures}` : "prose-column",
+        ...(opening && index === 0 && block.tagName === "p" ? ["prose-lead"] : []),
       );
-    }
     useProcessedImages(block, source);
   }
   return toHtml({ type: "root", children: blocks.map(({ block }) => block) });

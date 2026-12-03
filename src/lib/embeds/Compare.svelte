@@ -1,12 +1,10 @@
 <script lang="ts">
-  import * as stylex from "@stylexjs/stylex";
+  import "#lib/styles/media-blocks.css";
   import type { Attachment } from "svelte/attachments";
   import { on } from "svelte/events";
   import Icon from "#lib/icons/Icon.svelte";
   import dragHandle from "#lib/icons/drag-handle.svg?raw";
-  import { compare } from "./Compare.styles";
   import type { EmbedProps } from "./props";
-  import { mediaBlock } from "#lib/styles/media-blocks.ts";
 
   let {
     before,
@@ -57,7 +55,6 @@
     return () => stops.forEach((stop) => stop());
   };
 
-  const ratio = $derived(width && height ? compare.ratio(width, height) : undefined);
   const atEnd = $derived(position <= 0 || position >= 100);
   const valueText = $derived(`${Math.round(position)}% ${beforeLabel}, ${100 - Math.round(position)}% ${afterLabel}`);
 </script>
@@ -69,11 +66,12 @@
 {/snippet}
 
 <figure>
-  <div {@attach scrub} {...stylex.attrs(compare.frame)}>
-    <picture {...stylex.attrs(compare.picture)}>
+  <div {@attach scrub} class="frame" style:--position={position}>
+    <picture class="picture">
       {@render formats(sources.before)}
       <img
-        {...stylex.attrs(compare.before, ratio, compare.revealBefore(position))}
+        class="before"
+        style:aspect-ratio={width && height ? `${width} / ${height}` : undefined}
         src={before}
         {alt}
         {width}
@@ -82,20 +80,20 @@
         decoding="async"
       />
     </picture>
-    <picture {...stylex.attrs(compare.picture)}>
+    <picture class="picture">
       {@render formats(sources.after)}
       <img
-        {...stylex.attrs(compare.after, compare.reveal(position))}
+        class="after"
         src={after}
         alt=""
         loading="lazy"
         decoding="async"
       />
     </picture>
-    <span {...stylex.attrs(mediaBlock.frosted, compare.label, compare.labelBefore)} aria-hidden="true">{beforeLabel}</span>
-    <span {...stylex.attrs(mediaBlock.frosted, compare.label, compare.labelAfter)} aria-hidden="true">{afterLabel}</span>
+    <span class="media-block-frosted label label-before" aria-hidden="true">{beforeLabel}</span>
+    <span class="media-block-frosted label label-after" aria-hidden="true">{afterLabel}</span>
     <input
-      {...stylex.attrs(mediaBlock.invisibleRange, compare.range, stylex.defaultMarker())}
+      class="media-block-invisible-range range"
       type="range"
       min="0"
       max="100"
@@ -105,12 +103,116 @@
       aria-valuetext={valueText}
       {onkeydown}
     />
-    <span {...stylex.attrs(compare.divider, compare.at(position), atEnd && compare.dividerAtEnd)}></span>
-    <span {...stylex.attrs(mediaBlock.roundControl, compare.handle, compare.at(position))}>
-      <Icon svg={dragHandle} style={mediaBlock.icon} />
+    <span class={["divider", atEnd && "divider-at-end"]}></span>
+    <span class="media-block-round-control handle">
+      <Icon svg={dragHandle} class="media-block-icon" />
     </span>
   </div>
   {#if caption}
-    <figcaption {...stylex.attrs(mediaBlock.caption)}>{caption}</figcaption>
+    <figcaption class="media-block-caption">{caption}</figcaption>
   {/if}
 </figure>
+
+<style>
+  .frame {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--radius-card);
+    background-color: var(--night);
+    user-select: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  .picture {
+    display: contents;
+  }
+
+  .before {
+    clip-path: inset(0 calc(100% - var(--position) * 1%) 0 0);
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    pointer-events: none;
+  }
+
+  .after {
+    clip-path: inset(0 0 0 calc(var(--position) * 1%));
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .range {
+    pointer-events: none;
+  }
+
+  .divider {
+    inset-inline-start: calc(var(--position) * 1%);
+    position: absolute;
+    inset-block: 0;
+    z-index: 1;
+    inline-size: 2px;
+    translate: -50% 0;
+    background-color: var(--media-handle);
+    box-shadow: var(--media-handle-shadow);
+    pointer-events: none;
+    transition-property: none;
+    transition-duration: var(--duration-base);
+
+    @media (--motion) {
+      transition-property: opacity;
+    }
+  }
+
+  .divider-at-end {
+    opacity: 0;
+  }
+
+  .handle {
+    inset-inline-start: calc(var(--position) * 1%);
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 1;
+    translate: -50% -50%;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--media-handle);
+    pointer-events: none;
+    box-shadow: var(--media-handle-shadow);
+    transition-property: none;
+    transition-duration: var(--duration-base);
+
+    .range:focus-visible ~ & {
+      box-shadow: var(--focus-glow);
+    }
+
+    @media (--motion) {
+      transition-property: box-shadow;
+    }
+  }
+
+  .label {
+    position: absolute;
+    inset-block-start: var(--space-12);
+    padding-block: var(--space-4);
+    padding-inline: var(--space-10);
+    border-radius: var(--radius-pill);
+    color: var(--text);
+    font-size: var(--type-small);
+    line-height: 1.3;
+    pointer-events: none;
+  }
+
+  .label-before {
+    inset-inline-start: var(--space-12);
+  }
+
+  .label-after {
+    inset-inline-end: var(--space-12);
+  }
+</style>

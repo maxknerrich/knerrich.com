@@ -1,9 +1,8 @@
 <script lang="ts">
-  import * as stylex from "@stylexjs/stylex";
-  import type { StaticStyles } from "@stylexjs/stylex";
+  import type { ClassValue } from "svelte/elements";
   import { parseIcon } from "./parse.ts";
 
-  let { svg: source, style, label }: { svg: string; style?: StaticStyles; label?: string } = $props();
+  let { svg: source, class: className, label }: { svg: string; class?: ClassValue; label?: string } = $props();
   const svg = $derived(parseIcon(source));
 </script>
 
@@ -18,7 +17,7 @@
   role={label ? "img" : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : "true"}
-  class={stylex.attrs(style).class}
+  class={className}
 >
   {@html svg.inner}
 </svg>

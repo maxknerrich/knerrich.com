@@ -1,20 +1,7 @@
-import * as stylex from "@stylexjs/stylex";
-import type { StyleXStyles } from "@stylexjs/stylex";
-import { sticker } from "#lib/styles/tokens.stylex.ts";
-
-type Part = { d: string; paint: StyleXStyles; width?: number };
+type Paint = "outline" | "teal" | "shade" | "podium" | "grain" | "rib" | "eye";
+type Part = { d: string; paint: Paint; width?: number };
 type Layer = { parts: readonly Part[]; hiddenBy?: readonly string[] };
 export type Art = { attributes: Record<string, string | number>; layers: readonly Layer[] };
-
-const paint = stylex.create({
-  outline: { stroke: sticker["--opera-teal"] },
-  teal: { fill: sticker["--opera-teal"], stroke: "none" },
-  shade: { fill: sticker["--opera-rust"], stroke: "none" },
-  podium: { fill: sticker["--opera-stone"], stroke: sticker["--opera-teal"] },
-  grain: { stroke: sticker["--opera-grain"] },
-  rib: { stroke: sticker["--opera-sail-light"] },
-  eye: { fill: sticker["--brand-claude-dark"] },
-});
 
 const sails = [
   "M46 64L48 30C60 31 70 40 73 56L72 64Z",
@@ -50,26 +37,26 @@ export const operaHouseArt: Art = {
     "stroke-linecap": "round",
   },
   layers: [
-    { parts: [{ d: podium, paint: paint.podium }] },
+    { parts: [{ d: podium, paint: "podium" }] },
     {
       parts: [
         {
           d: Array.from({ length: 49 }, (_, i) => `M${48 + i * 3} 71.5V77`).join(""),
-          paint: paint.grain,
+          paint: "grain",
           width: 0.6,
         },
       ],
     },
-    { parts: [{ d: "M70 66.5H180V70H70Z", paint: paint.teal }] },
-    { parts: undersides.map((d) => ({ d, paint: paint.shade })) },
-    ...sails.map((d, index) => ({
+    { parts: [{ d: "M70 66.5H180V70H70Z", paint: "teal" }] },
+    { parts: undersides.map((d): Part => ({ d, paint: "shade" })) },
+    ...sails.map((d, index): Layer => ({
       parts: [
-        { d: ribs[index] ?? "", paint: paint.rib, width: 1.1 },
-        { d, paint: paint.outline },
+        { d: ribs[index] ?? "", paint: "rib", width: 1.1 },
+        { d, paint: "outline" },
       ],
       hiddenBy: sails.slice(index + 1),
     })),
-    { parts: [{ d: water, paint: paint.teal }] },
+    { parts: [{ d: water, paint: "teal" }] },
   ],
 };
 
@@ -78,5 +65,5 @@ export const claudeCodeShape =
 
 export const claudeCodeArt: Art = {
   attributes: {},
-  layers: [{ parts: ["M5 2h1v2H5Z", "M12 2h1v2H12Z"].map((d) => ({ d, paint: paint.eye })) }],
+  layers: [{ parts: ["M5 2h1v2H5Z", "M12 2h1v2H12Z"].map((d) => ({ d, paint: "eye" })) }],
 };

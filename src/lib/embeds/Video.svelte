@@ -1,27 +1,6 @@
 <script lang="ts" module>
-  import * as stylex from "@stylexjs/stylex";
   import { prefersReducedMotion } from "svelte/motion";
-  import { color, radius, space } from "#lib/styles/tokens.stylex.ts";
 
-  const video = stylex.create({
-    frame: {
-      position: "relative",
-      overflow: "hidden",
-      borderRadius: radius["--radius-card"],
-      backgroundColor: color["--night"],
-    },
-    media: {
-      display: "block",
-      inlineSize: "100%",
-      blockSize: "auto",
-    },
-    toggle: {
-      position: "absolute",
-      insetBlockEnd: space["--space-12"],
-      insetInlineEnd: space["--space-12"],
-      cursor: "pointer",
-    },
-  });
 
   class Loop {
     enhanced = $state(false);
@@ -71,11 +50,10 @@
 </script>
 
 <script lang="ts">
+  import "#lib/styles/media-blocks.css";
   import Icon from "#lib/icons/Icon.svelte";
   import pixelPause from "#lib/icons/pixel-pause.svg?raw";
   import pixelPlay from "#lib/icons/pixel-play.svg?raw";
-  import { glass } from "#lib/styles/shared.ts";
-  import { mediaBlock } from "#lib/styles/media-blocks.ts";
   import type { EmbedProps } from "./props";
 
   let { src, poster, alt, caption, width, height }: EmbedProps<"video"> & { width?: number; height?: number } =
@@ -85,10 +63,10 @@
 </script>
 
 <figure>
-  <div {...stylex.attrs(video.frame)}>
+  <div class="frame">
     <video
       {@attach loop.attach}
-      {...stylex.attrs(video.media)}
+      class="media"
       {src}
       {poster}
       {width}
@@ -103,15 +81,37 @@
     {#if loop.enhanced}
       <button
         type="button"
-        {...stylex.attrs(mediaBlock.roundControl, glass.focus, video.toggle)}
+        class="media-block-round-control glass-focus toggle"
         aria-label={loop.playing ? "Pause video" : "Play video"}
         onclick={() => loop.toggle()}
       >
-        <Icon svg={loop.playing ? pixelPause : pixelPlay} style={mediaBlock.icon} />
+        <Icon svg={loop.playing ? pixelPause : pixelPlay} class="media-block-icon" />
       </button>
     {/if}
   </div>
   {#if caption}
-    <figcaption {...stylex.attrs(mediaBlock.caption)}>{caption}</figcaption>
+    <figcaption class="media-block-caption">{caption}</figcaption>
   {/if}
 </figure>
+
+<style>
+  .frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background-color: var(--night);
+  }
+
+  .media {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .toggle {
+    position: absolute;
+    inset-block-end: var(--space-12);
+    inset-inline-end: var(--space-12);
+    cursor: pointer;
+  }
+</style>

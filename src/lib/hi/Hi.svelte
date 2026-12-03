@@ -30,7 +30,7 @@
   import type { Hi } from "#lib/server/hi.ts";
   import { SITE } from "#lib/site.ts";
   import { symbol } from "#lib/stickers/symbol.ts";
-  import { palette } from "#lib/styles/tokens.stylex.ts";
+  import { palette } from "#lib/styles/tokens.ts";
 
   let { hi, headshot }: { hi: Hi; headshot: Picture } = $props();
 

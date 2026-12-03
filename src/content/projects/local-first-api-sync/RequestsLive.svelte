@@ -1,6 +1,5 @@
 <script lang="ts" module>
-  import * as stylex from "@stylexjs/stylex";
-  import { color, counter, effect, font, media, motion, radius, reading, space, text } from "#lib/styles/tokens.stylex.ts";
+  import type { counter } from "#lib/styles/tokens.ts";
 
   const DURATION = 15000;
   const SPAN = 300;
@@ -42,153 +41,22 @@
   const arrivals = ({ writes, reads }: Side) =>
     [...writes, ...reads].map((time) => time + TRAVEL).sort((a, b) => a - b);
 
-  const lanes = stylex.create({
-    grid: {
-      display: "grid",
-      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-      gridTemplateRows: "auto 8rem auto",
-      zoom: { default: 1, [media.phone]: 0.8 },
-      columnGap: { default: space["--space-64"], [media.phone]: space["--space-16"] },
-      paddingBlockStart: space["--space-48"],
-      paddingBlockEnd: space["--space-32"],
-      paddingInline: { default: space["--space-48"], [media.phone]: space["--space-16"] },
-    },
-    github: {
-      gridColumnStart: "1",
-      gridColumnEnd: "-1",
-    },
-    totals: {
-      display: "grid",
-      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-      columnGap: { default: space["--space-64"], [media.phone]: space["--space-16"] },
-    },
-    wire: {
-      position: "relative",
-      inlineSize: 1,
-      marginInlineStart: space["--space-40"],
-      backgroundColor: reading["--viz-stroke"],
-    },
-    packet: {
-      position: "absolute",
-      insetInlineStart: 0,
-      inlineSize: "7px",
-      blockSize: "7px",
-      borderRadius: "50%",
-      translate: "-50% -50%",
-      opacity: 0,
-    },
-    write: {
-      backgroundColor: color["--text"],
-    },
-    read: {
-      backgroundColor: reading["--viz-stroke"],
-    },
-    batch: {
-      inlineSize: "13px",
-      blockSize: "13px",
-      backgroundColor: color["--glow"],
-      boxShadow: `0 0 10px ${color["--glow"]}`,
-    },
-    count: {
-      counterReset: `requests ${counter["--count"]}`,
-      fontFamily: font["--font-mono"],
-      fontSize: text["--type-lead"],
-      lineHeight: 1,
-      whiteSpace: "nowrap",
-      color: color["--text"],
-      "::after": {
-        content: "counter(requests)",
-      },
-    },
-    log: {
-      position: "relative",
-      alignSelf: "center",
-      blockSize: "1lh",
-    },
-    entry: (slot: number) => ({
-      position: "absolute",
-      insetBlockStart: "50%",
-      insetInlineStart: `${slot * 12}px`,
-      inlineSize: "7px",
-      blockSize: "7px",
-      translate: "0 -50%",
-      borderRadius: radius["--radius-xs"],
-      backgroundColor: color["--glow"],
-      opacity: 0,
-    }),
-    icon: {
-      display: { default: "block", [media.phone]: "none" },
-      flexShrink: 0,
-      inlineSize: "1.125rem",
-      blockSize: "1.125rem",
-    },
-    setting: {
-      position: "relative",
-      isolation: "isolate",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: space["--space-16"],
-      blockSize: "3rem",
-      paddingInline: space["--space-16"],
-      overflow: "hidden",
-      borderWidth: 1,
-      borderStyle: "solid",
-      borderColor: { default: color["--hairline"], ":hover": color["--text-dim"] },
-      borderRadius: radius["--radius-card"],
-      backgroundColor: color["--nav-hover"],
-      boxShadow: { default: "none", ":focus-within": effect["--focus-glow"] },
-      cursor: "ew-resize",
-      transitionProperty: { default: "none", [media.motion]: "border-color, box-shadow" },
-      transitionDuration: motion["--duration-base"],
-    },
-    fill: (share: string) => ({
-      position: "absolute",
-      insetBlock: 0,
-      insetInlineStart: 0,
-      inlineSize: share,
-      zIndex: -1,
-      backgroundColor: color["--hairline"],
-    }),
-    name: {
-      fontSize: text["--type-small"],
-      fontWeight: 500,
-      color: color["--text-secondary"],
-      pointerEvents: "none",
-    },
-    amount: {
-      fontFamily: font["--font-mono"],
-      fontSize: text["--type-small"],
-      color: color["--text"],
-      pointerEvents: "none",
-    },
-    range: {
-      position: "absolute",
-      inset: 0,
-      inlineSize: "100%",
-      blockSize: "100%",
-      margin: 0,
-      opacity: 0,
-      cursor: "ew-resize",
-    },
-  });
 </script>
 
 <script lang="ts">
+  import "#lib/styles/board.css";
   import type { Attachment } from "svelte/attachments";
   import Icon from "#lib/icons/Icon.svelte";
   import pixelGithub from "#lib/icons/pixel-github.svg?raw";
   import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
   import Playback from "#lib/Playback.svelte";
-  import { type } from "#lib/styles/shared.ts";
-  import { board } from "#lib/styles/board.ts";
 
   let editsPerMinute = $state(4);
   let syncSeconds = $state(60);
   const scene = $derived(plan(editsPerMinute, syncSeconds));
   const total = (side: Side) => side.writes.length + side.reads.length;
 
-  const COUNT = counter["--count"].replace(/^var\((--[^,)]+).*$/, "$1");
+  const COUNT: keyof typeof counter = "--count";
 
   const animate =
     (keyframes: Keyframe[]): Attachment<Element> =>
@@ -229,10 +97,10 @@
 </script>
 
 {#snippet slider(name: string, value: number, min: number, max: number, step: number, shown: string, set: (value: number) => void, spoken?: string)}
-  <label {...stylex.attrs(lanes.setting)}>
-    <span {...stylex.attrs(lanes.fill(`${((value - min) / (max - min)) * 100}%`))}></span>
-    <span {...stylex.attrs(lanes.name)}>{name}</span>
-    <output aria-hidden="true" {...stylex.attrs(lanes.amount)}>{shown}</output>
+  <label class="setting">
+    <span class="fill" style:inline-size="{((value - min) / (max - min)) * 100}%"></span>
+    <span class="name">{name}</span>
+    <output aria-hidden="true" class="amount">{shown}</output>
     <input
       type="range"
       {min}
@@ -242,36 +110,36 @@
       aria-label={name}
       aria-valuetext={spoken}
       oninput={(event) => set(Number(event.currentTarget.value))}
-      {...stylex.attrs(lanes.range)}
+      class="range"
     />
   </label>
 {/snippet}
 
 {#snippet wire(side: Side, batched: boolean)}
-  <span {...stylex.attrs(lanes.wire)}>
+  <span class="wire">
     {#each side.writes as time (time)}
-      <span {@attach travel(time, true)} {...stylex.attrs(lanes.packet, batched ? lanes.batch : lanes.write)}></span>
+      <span {@attach travel(time, true)} class={["packet", batched ? "batch" : "write"]}></span>
     {/each}
     {#each side.reads as time, i (i)}
-      <span {@attach travel(time, false)} {...stylex.attrs(lanes.packet, lanes.read)}></span>
+      <span {@attach travel(time, false)} class="packet read"></span>
     {/each}
   </span>
 {/snippet}
 
 {#snippet app(name: string, batched: boolean)}
-  <section {...stylex.attrs(board.panel)}>
-    <header {...stylex.attrs(board.head, type.caps)}><Icon svg={pixelLaptop} style={lanes.icon} />{name}</header>
-    <div {...stylex.attrs(board.body)}>
-      <div {...stylex.attrs(board.field)}>
-        <span {...stylex.attrs(board.key)}>edits</span>
-        <span {@attach counting(scene.edits)} {...stylex.attrs(lanes.count)}></span>
+  <section class="board-panel">
+    <header class="board-head type-caps"><Icon svg={pixelLaptop} class="icon" />{name}</header>
+    <div class="board-body">
+      <div class="board-field">
+        <span class="board-key">edits</span>
+        <span {@attach counting(scene.edits)} class="count"></span>
       </div>
-      <div {...stylex.attrs(board.field)}>
-        <span {...stylex.attrs(board.key)}>saved</span>
-        <span {...stylex.attrs(lanes.log, board.value, !batched && board.empty)}>
+      <div class="board-field">
+        <span class="board-key">saved</span>
+        <span class={["log", "board-value", !batched && "board-empty"]}>
           {#if batched}
             {#each scene.waiting as { time, slot, sync } (time)}
-              <span {@attach shown(time, sync)} {...stylex.attrs(lanes.entry(slot))}></span>
+              <span {@attach shown(time, sync)} class="entry" style:--slot={slot}></span>
             {/each}
           {:else}
             —
@@ -292,18 +160,18 @@
   {/snippet}
   {#key scene}
     <div
-      {...stylex.attrs(lanes.grid)}
+      class="grid"
       role="img"
       aria-label="{scene.edits.length} edits to one issue over five minutes. The client-server app sends each edit to GitHub and fetches everything again after it: {total(scene.clientServer)} requests. The local-first app saves each edit on the device and sends them together every {syncSeconds} seconds: {total(scene.localFirst)} requests."
     >
-      <section {...stylex.attrs(board.panel, lanes.github)}>
-        <header {...stylex.attrs(board.head, type.caps)}><Icon svg={pixelGithub} style={lanes.icon} />GitHub</header>
-        <div {...stylex.attrs(lanes.totals)}>
+      <section class="board-panel github">
+        <header class="board-head type-caps"><Icon svg={pixelGithub} class="icon" />GitHub</header>
+        <div class="totals">
           {#each [scene.clientServer, scene.localFirst] as side, i (i)}
-            <div {...stylex.attrs(board.body)}>
-              <div {...stylex.attrs(board.field)}>
-                <span {...stylex.attrs(board.key)}>requests</span>
-                <span {@attach counting(arrivals(side))} {...stylex.attrs(lanes.count)}></span>
+            <div class="board-body">
+              <div class="board-field">
+                <span class="board-key">requests</span>
+                <span {@attach counting(arrivals(side))} class="count"></span>
               </div>
             </div>
           {/each}
@@ -316,3 +184,176 @@
     </div>
   {/key}
 </Playback>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 8rem auto;
+    zoom: 1;
+    column-gap: var(--space-64);
+    padding-block-start: var(--space-48);
+    padding-block-end: var(--space-32);
+    padding-inline: var(--space-48);
+
+    @media (--phone) {
+      zoom: 0.8;
+      column-gap: var(--space-16);
+      padding-inline: var(--space-16);
+    }
+  }
+
+  .github {
+    grid-column-start: 1;
+    grid-column-end: -1;
+  }
+
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-64);
+
+    @media (--phone) {
+      column-gap: var(--space-16);
+    }
+  }
+
+  .wire {
+    position: relative;
+    inline-size: 1px;
+    margin-inline-start: var(--space-40);
+    background-color: var(--viz-stroke);
+  }
+
+  .packet {
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    translate: -50% -50%;
+    opacity: 0;
+  }
+
+  .write {
+    background-color: var(--text);
+  }
+
+  .read {
+    background-color: var(--viz-stroke);
+  }
+
+  .batch {
+    inline-size: 13px;
+    block-size: 13px;
+    background-color: var(--glow);
+    box-shadow: 0 0 10px var(--glow);
+  }
+
+  .count {
+    counter-reset: requests var(--count);
+    font-family: var(--font-mono);
+    font-size: var(--type-lead);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--text);
+
+    &::after {
+      content: counter(requests);
+    }
+  }
+
+  .log {
+    position: relative;
+    align-self: center;
+    block-size: 1lh;
+  }
+
+  .entry {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--slot) * 12px);
+    inline-size: 7px;
+    block-size: 7px;
+    translate: 0 -50%;
+    border-radius: var(--radius-xs);
+    background-color: var(--glow);
+    opacity: 0;
+  }
+
+  .board-head :global(.icon) {
+    display: block;
+    flex-shrink: 0;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+
+    @media (--phone) {
+      display: none;
+    }
+  }
+
+  .setting {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    block-size: 3rem;
+    padding-inline: var(--space-16);
+    overflow: hidden;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--hairline);
+    border-radius: var(--radius-card);
+    background-color: var(--nav-hover);
+    box-shadow: none;
+    cursor: ew-resize;
+    transition-property: none;
+    transition-duration: var(--duration-base);
+
+    &:hover {
+      border-color: var(--text-dim);
+    }
+
+    &:focus-within {
+      box-shadow: var(--focus-glow);
+    }
+
+    @media (--motion) {
+      transition-property: border-color, box-shadow;
+    }
+  }
+
+  .fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    background-color: var(--hairline);
+  }
+
+  .name {
+    font-size: var(--type-small);
+    font-weight: 500;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .amount {
+    font-family: var(--font-mono);
+    font-size: var(--type-small);
+    color: var(--text);
+    pointer-events: none;
+  }
+
+  .range {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+</style>

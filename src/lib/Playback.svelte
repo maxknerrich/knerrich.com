@@ -1,13 +1,7 @@
 <script module lang="ts">
-  import * as stylex from "@stylexjs/stylex";
   import { prefersReducedMotion } from "svelte/motion";
   import { step as stepSound, warm } from "#lib/sound.svelte.ts";
 
-  const playback = stylex.create({
-    centered: {
-      justifyContent: "center",
-    },
-  });
 
   class Player {
     state = $state<"waiting" | "playing" | "paused" | "finished">("waiting");
@@ -67,13 +61,12 @@
 </script>
 
 <script lang="ts">
+  import "#lib/styles/stepper.css";
   import Icon from "#lib/icons/Icon.svelte";
   import pixelPause from "#lib/icons/pixel-pause.svg?raw";
   import pixelPlay from "#lib/icons/pixel-play.svg?raw";
   import pixelReplay from "#lib/icons/pixel-replay.svg?raw";
   import type { Snippet } from "svelte";
-  import { glass, type } from "#lib/styles/shared.ts";
-  import { stepper } from "#lib/styles/stepper.ts";
 
   let {
     title,
@@ -87,42 +80,48 @@
   const playing = $derived(player.state === "playing");
 </script>
 
-<figure aria-labelledby="{uid}-caption" {...stylex.attrs(stepper.figure)}>
-  <div {...stylex.attrs(stepper.card, controls && stepper.withControls)}>
+<figure aria-labelledby="{uid}-caption" class="stepper-figure">
+  <div class={["stepper-card", controls && "stepper-with-controls"]}>
     {#if controls}
-      <div {...stylex.attrs(stepper.controlPanel)} role="group" aria-label="Controls">
-        <p {...stylex.attrs(type.caps, stepper.controlTitle)}>Controls</p>
+      <div class="stepper-control-panel" role="group" aria-label="Controls">
+        <p class="type-caps stepper-control-title">Controls</p>
         {@render controls()}
       </div>
     {/if}
-    <div {@attach player.attach} {...stylex.attrs(stepper.stage)}>
+    <div {@attach player.attach} class="stepper-stage">
       {@render children()}
     </div>
   </div>
   <figcaption>
-    <div id="{uid}-caption" {...stylex.attrs(stepper.caption)}>
-      <p {...stylex.attrs(stepper.title)}>{title}</p>
-      {#if detail}<code {...stylex.attrs(stepper.detail)}>{detail}</code>{/if}
+    <div id="{uid}-caption" class="stepper-caption">
+      <p class="stepper-title">{title}</p>
+      {#if detail}<code class="stepper-detail">{detail}</code>{/if}
     </div>
-    <div {...stylex.attrs(stepper.controls, playback.centered)}>
-      <div {...stylex.attrs(stepper.pager)}>
+    <div class="stepper-controls centered">
+      <div class="stepper-pager">
       <button
         type="button"
-        {...stylex.attrs(stepper.button, playing && stepper.playing, glass.focus)}
+        class={["stepper-button", playing && "stepper-playing", "glass-focus"]}
         aria-label={playing ? "Pause" : player.state === "finished" ? "Play again" : "Play"}
         onclick={() => player.toggle()}
       >
-        <Icon svg={playing ? pixelPause : pixelPlay} style={stepper.icon} />
+        <Icon svg={playing ? pixelPause : pixelPlay} class="stepper-icon" />
       </button>
       <button
         type="button"
-        {...stylex.attrs(stepper.button, glass.focus)}
+        class="stepper-button glass-focus"
         aria-label="Start over"
         onclick={() => player.restart()}
       >
-        <Icon svg={pixelReplay} style={stepper.icon} />
+        <Icon svg={pixelReplay} class="stepper-icon" />
       </button>
       </div>
     </div>
   </figcaption>
 </figure>
+
+<style>
+  .centered {
+    justify-content: center;
+  }
+</style>

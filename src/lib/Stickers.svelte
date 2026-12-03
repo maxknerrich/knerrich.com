@@ -9,7 +9,7 @@
   import svelteColour from "#lib/stickers/colour/svelte.svg";
   import nixosColour from "#lib/stickers/colour/nixos.svg";
   import hdmColour from "#lib/stickers/colour/hdm.svg";
-  import { palette, query, stack, sticker as p, stickerMotion, timing } from "#lib/styles/tokens.stylex.ts";
+  import { media, palette, stack, stickerMotion, timing } from "#lib/styles/tokens.ts";
 
   type Em = [x: number, y: number];
   type Pin = { pin: string; rotate: number; wide: Em; phone: Em };
@@ -48,7 +48,7 @@
       chapter: "home",
       mark: marks.operaHouse,
       art: operaHouseArt,
-      ink: p["--opera-sail"],
+      ink: "var(--opera-sail)",
       at: { pin: "[data-pin=place]", rotate: 6, wide: [9.443, 0.4781], phone: [8.264, 0.5246] },
     },
     {
@@ -70,20 +70,20 @@
       chapter: "craft",
       mark: marks.claudeCode,
       art: claudeCodeArt,
-      ink: p["--brand-claude"],
+      ink: "var(--brand-claude)",
       at: { zone: "writing" },
     },
     { label: "Figma", chapter: "tools", mark: marks.figma, colourFile: figmaColour },
     { label: "TypeScript", chapter: "tools", mark: marks.typescript, colourFile: typescriptColour },
     { label: "Svelte", chapter: "tools", mark: marks.svelte, colourFile: svelteColour },
     { label: "Nix", chapter: "tools", mark: marks.nixos, colourFile: nixosColour },
-    { label: "Effect", chapter: "tools", mark: marks.effect, ink: p["--sticker-ink"] },
-    { label: "Docker", chapter: "tools", mark: marks.docker, ink: p["--brand-docker"] },
+    { label: "Effect", chapter: "tools", mark: marks.effect, ink: "var(--sticker-ink)" },
+    { label: "Docker", chapter: "tools", mark: marks.docker, ink: "var(--brand-docker)" },
     {
       label: "Local-first software",
       chapter: "tools",
       mark: marks.localFirst,
-      ink: p["--sticker-ink"],
+      ink: "var(--sticker-ink)",
       at: { pin: "[data-pin=place]", rotate: 10, wide: [18, -10], phone: [14.6, -2.5] },
     },
     {
@@ -91,19 +91,19 @@
       chapter: "craft",
       mark: marks.openai,
       badge: "holo",
-      ink: p["--sticker-ink"],
+      ink: "var(--sticker-ink)",
       at: { zone: "writing" },
     },
-    { label: "React", chapter: "tools", mark: marks.react, ink: p["--brand-react"] },
-    { label: "Next.js", chapter: "tools", mark: marks.nextjs, ink: p["--sticker-ink"] },
-    { label: "LW Works", chapter: "work", mark: marks.lwWorks, ink: p["--sticker-ink"] },
+    { label: "React", chapter: "tools", mark: marks.react, ink: "var(--brand-react)" },
+    { label: "Next.js", chapter: "tools", mark: marks.nextjs, ink: "var(--sticker-ink)" },
+    { label: "LW Works", chapter: "work", mark: marks.lwWorks, ink: "var(--sticker-ink)" },
     { label: "HdM Stuttgart", chapter: "work", mark: marks.hdm, colourFile: hdmColour },
     {
       label: "Building with agents",
       chapter: "offers",
       mark: marks.sparkle,
       badge: "foil",
-      ink: p["--sticker-ink"],
+      ink: "var(--sticker-ink)",
       at: { pin: "[data-pin=offer-agents]", rotate: -9, wide: [0, 0], phone: [0, 0] },
       lights: "[data-offer=agents]",
     },
@@ -112,7 +112,7 @@
       chapter: "offers",
       mark: marks.brush,
       badge: "foil",
-      ink: p["--sticker-ink"],
+      ink: "var(--sticker-ink)",
       at: { pin: "[data-pin=offer-design]", rotate: 8, wide: [0, 0], phone: [0, 0] },
       lights: "[data-offer=design]",
     },
@@ -122,8 +122,8 @@
   const LONG_MAX = 1.2;
 
   function frameOf({ badge, mark }: Sticker) {
-    const size = p["--sticker-size"];
-    if (badge) return { width: `calc(${size} * ${p["--sticker-round"]})`, aspect: 1 };
+    const size = "var(--sticker-size)";
+    if (badge) return { width: `calc(${size} * var(--sticker-round))`, aspect: 1 };
     const [, , w, h] = cutBox(cutOf(mark));
     const long = Math.min(LONG_MAX, 1 + LONG_PER_ASPECT * (Math.max(w / h, h / w) - 1));
     return { width: `calc(${size} * ${Math.sqrt(w / h) * long})`, aspect: w / h };
@@ -131,7 +131,6 @@
 </script>
 
 <script lang="ts">
-  import * as stylex from "@stylexjs/stylex";
   import { tick } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
   import { MediaQuery, SvelteSet } from "svelte/reactivity";
@@ -152,8 +151,6 @@
   import { onView } from "#lib/in-view.ts";
   import { whenIdle } from "#lib/idle.ts";
   import { drop as dropSound, peel, stick, warm } from "#lib/sound.svelte.ts";
-  import { reveal } from "#lib/styles/shared.ts";
-  import { stickers } from "#lib/Stickers.styles.ts";
 
   let { hydrated }: { hydrated: number } = $props();
   const uid = $props.id();
@@ -186,7 +183,7 @@
     moved?: Record<string, [x: number, y: number, rotate: number]>;
   };
 
-  const sheens = { holo: "holoSheen", chrome: "chromeSheen", foil: "holoSheen" } as const;
+  const sheens = { holo: "holo-sheen", chrome: "chrome-sheen", foil: "holo-sheen" } as const;
   const KEPT = "stickers:page";
 
   const RELEASE = 0.85;
@@ -579,7 +576,7 @@
     if (!anchor) return;
     const box = boxOf(anchor);
     const em = parseFloat(getComputedStyle(anchor).fontSize);
-    const [x, y] = matchMedia(query.phone).matches ? phone : wide;
+    const [x, y] = matchMedia(media["--phone"]).matches ? phone : wide;
     return { x: box.x + x * em, y: box.y + y * em };
   }
 
@@ -982,12 +979,12 @@
 
 {#snippet parts(list: Art["layers"][number]["parts"])}
   {#each list as { d, paint, width }, index (index)}
-    <path {d} stroke-width={width} {...stylex.attrs(paint)} />
+    <path {d} stroke-width={width} class="paint-{paint}" />
   {/each}
 {/snippet}
 
 {#snippet drawing(art: Art, [x, y, w, h]: readonly number[], key: string)}
-  <svg viewBox="{x} {y} {w} {h}" {...art.attributes} aria-hidden="true" {...stylex.attrs(stickers.cutArt)}>
+  <svg viewBox="{x} {y} {w} {h}" {...art.attributes} aria-hidden="true" class="cut-art">
     {#each art.layers as layer, index (index)}
       {#if layer.hiddenBy}
         <mask id="{key}-{index}" maskUnits="userSpaceOnUse" {x} {y} width={w} height={h}>
@@ -1019,61 +1016,50 @@
         item.hovered = true;
       }}
       onpointerleave={() => (item.hovered = false)}
-      {...stylex.attrs(
-        stickers.sticker,
-        stickers.frame(frame.width, frame.aspect),
-        item.phase === "peeling" && stickers.tracking,
-        item.phase !== "flat" && stickers.held,
-        !item.placed && stickers.measuring,
-        item.phase === "carried" && stickers.lifted,
-        item.settling && stickers.settle,
-        item.fall !== undefined && [stickers.fall, reveal.delay(`${item.fall}ms`), item.seen && stickers.falling],
-        stickers.place(
-          item.x,
-          item.y,
-          item.rotate + item.tilt,
-          item.origin.x,
-          item.origin.y,
-          item.phase === "flat" ? item.z : item.z + stack.held,
-        ),
-        stickers.fold(u.x, u.y, min, angle, offset, peel),
-        stickers.light(item.light.x, item.light.y),
-      )}
+      class={["sticker", item.phase === "peeling" && "tracking", item.phase !== "flat" && "held", !item.placed && "measuring", item.phase === "carried" && "lifted", item.settling && "settle", item.fall !== undefined && ["fall", item.seen && "falling"]]}
+      style:inline-size={frame.width}
+      style:block-size="calc({frame.width} / {frame.aspect})"
+      style:--reveal-delay={item.fall === undefined ? undefined : `${item.fall}ms`}
+      style:z-index={item.phase === "flat" ? item.z : item.z + stack.held}
+      style:--sticker-x={item.x}
+      style:--sticker-y={item.y}
+      style:--sticker-rotate={item.rotate + item.tilt}
+      style:--sticker-ox={item.origin.x}
+      style:--sticker-oy={item.origin.y}
+      style:--sticker-ux={u.x}
+      style:--sticker-uy={u.y}
+      style:--sticker-fold-min={min}
+      style:--sticker-fold-angle={angle}
+      style:--sticker-fold-offset={offset}
+      style:--sticker-peel={peel}
+      style:--sticker-px="{item.light.x}%"
+      style:--sticker-py="{item.light.y}%"
     >
       {#if item.badge}
-        <span {...stylex.attrs(stickers.body, stickers.round)}>
+        <span class="body round">
           <span
-            {...stylex.attrs(
-              stickers.face,
-              stickers.round,
-              item.ink !== undefined && stickers.ink(item.ink),
-              stickers[item.badge],
-              item.badge === "foil" && lit(item) && stickers.foilLit,
-            )}
+            class={["face", "round", item.badge, item.badge === "foil" && lit(item) && "foil-lit"]}
+            style:color={item.ink}
           >
             {#if item.badge === "foil"}
               {@const on = lit(item)}
-              <LogoMark mark={item.mark} shape-rendering="crispEdges" {...stylex.attrs(stickers.pixelMark)} />
-              <span {...stylex.attrs(stickers.glitter, on && stickers.glitterLit)}></span>
-              <span {...stylex.attrs(stickers.sweep, on && stickers.sweepLit)}></span>
+              <LogoMark mark={item.mark} shape-rendering="crispEdges" class="pixel-mark" />
+              <span class={["glitter", on && "glitter-lit"]}></span>
+              <span class={["sweep", on && "sweep-lit"]}></span>
             {:else}
-              <LogoMark mark={item.mark} {...stylex.attrs(stickers.badgeMark)} />
+              <LogoMark mark={item.mark} class="badge-mark" />
             {/if}
             <span
-              {...stylex.attrs(
-                stickers.sheen,
-                stickers[sheens[item.badge]],
-                item.fall !== undefined && [stickers.glint, item.seen && stickers.falling],
-              )}
+              class={["sheen", sheens[item.badge], item.fall !== undefined && ["glint", item.seen && "falling"]]}
             ></span>
           </span>
         </span>
-        <span {...stylex.attrs(stickers.flapShadow)}>
-          <span {...stylex.attrs(stickers.flap, stickers.round)}>
-            <span {...stylex.attrs(stickers.flapPaper)}></span>
+        <span class="flap-shadow">
+          <span class="flap round">
+            <span class="flap-paper"></span>
           </span>
         </span>
-        <svg {...stylex.attrs(stickers.ringSvg)}>
+        <svg class="ring-svg">
           <rect
             {@attach holdTouch}
             x={item.band / 2}
@@ -1085,7 +1071,7 @@
             pointer-events={coarse.current ? "all" : "stroke"}
             data-grab
             onpointerdown={(event) => grab(event, item)}
-            {...stylex.attrs(stickers.ring, item.phase !== "flat" && stickers.held)}
+            class={["ring", item.phase !== "flat" && "held"]}
           />
         </svg>
       {:else}
@@ -1093,15 +1079,12 @@
         {@const box = cutBox(cut)}
         {@const band = (item.band * box[2]) / Math.max(width, 1)}
         {@const line = cut.mark.line ?? 0}
-        <span {...stylex.attrs(stickers.body, stickers.cutBody)}>
-          <span {...stylex.attrs(stickers.cutPaper, stickers.mask(maskOf(cut, true)))}></span>
+        <span class="body cut-body">
+          <span class="cut-paper mask" style:mask-image='url("{maskOf(cut, true)}")'></span>
           <span
-            {...stylex.attrs(
-              stickers.face,
-              stickers.cutFace,
-              item.ink !== undefined && stickers.fill(item.ink),
-              !item.colourFile && stickers.mask(maskOf(cut, false)),
-            )}
+            class={["face", "cut-face", !item.colourFile && "mask"]}
+            style:background-color={item.ink}
+            style:mask-image={item.colourFile ? undefined : `url("${maskOf(cut, false)}")`}
           >
             {#if item.art}
               {@render drawing(item.art, box, `${uid}-${STICKERS.findIndex(({ label }) => label === item.label)}`)}
@@ -1112,24 +1095,21 @@
                 alt=""
                 loading="lazy"
                 draggable="false"
-                {...stylex.attrs(
-                  stickers.cutColour(
-                    ((x - box[0]) / box[2]) * 100,
-                    ((y - box[1]) / box[3]) * 100,
-                    (w / box[2]) * 100,
-                    (h / box[3]) * 100,
-                  ),
-                )}
+                class="cut-colour"
+                style:inset-inline-start="{((x - box[0]) / box[2]) * 100}%"
+                style:inset-block-start="{((y - box[1]) / box[3]) * 100}%"
+                style:inline-size="{(w / box[2]) * 100}%"
+                style:block-size="{(h / box[3]) * 100}%"
               />
             {/if}
           </span>
         </span>
-        <span {...stylex.attrs(stickers.flapShadow)}>
-          <span {...stylex.attrs(stickers.flap)}>
-            <span {...stylex.attrs(stickers.flapPaper, stickers.mask(maskOf(cut, true)))}></span>
+        <span class="flap-shadow">
+          <span class="flap">
+            <span class="flap-paper mask" style:mask-image='url("{maskOf(cut, true)}")'></span>
           </span>
         </span>
-        <svg viewBox={box.join(" ")} preserveAspectRatio="none" {...stylex.attrs(stickers.ringSvg)}>
+        <svg viewBox={box.join(" ")} preserveAspectRatio="none" class="ring-svg">
           {#each cut.contour ? [{ d: cut.contour, paint: "fill" as const }] : cut.mark.paths as { d, paint = "fill" }, index (index)}
             <path
               {@attach holdTouch}
@@ -1140,18 +1120,18 @@
               pointer-events={coarse.current ? "all" : "stroke"}
               data-grab
               onpointerdown={(event) => grab(event, item)}
-              {...stylex.attrs(stickers.ring, item.phase !== "flat" && stickers.held)}
+              class={["ring", item.phase !== "flat" && "held"]}
             />
           {/each}
         </svg>
         {#if !coarse.current}
-          <svg viewBox={box.join(" ")} preserveAspectRatio="none" {...stylex.attrs(stickers.inertSvg)}>
+          <svg viewBox={box.join(" ")} preserveAspectRatio="none" class="inert-svg">
             {#each cut.mark.paths as { d, paint = "fill" }, index (index)}
               <path
                 {d}
                 stroke-width={paint === "fill" ? 0 : line}
                 pointer-events={paint === "line" ? "stroke" : "all"}
-                {...stylex.attrs(stickers.inert)}
+                class="inert"
               />
             {/each}
           </svg>
@@ -1160,7 +1140,7 @@
     </div>
 {/snippet}
 
-  <div bind:this={layer} aria-hidden="true" data-stickers {...stylex.attrs(stickers.layer, lifting && stickers.lifting)}>
+  <div bind:this={layer} aria-hidden="true" data-stickers class={["layer", lifting && "lifting"]}>
     {#each items as item, index (item.label)}
       {#if !item.inBook && index < mounted}
         {@render sticker(item)}
@@ -1183,12 +1163,12 @@
       }}
       onpointerleave={() => (peeking = false)}
       bind:this={cover}
-      {...stylex.attrs(stickers.cover, carrying && stickers.coverReady, near && stickers.coverNear, open && stickers.coverOpen)}
+      class={["cover", carrying && "cover-ready", near && "cover-near", open && "cover-open"]}
     >
-      <span {...stylex.attrs(stickers.coverInside)}></span>
-      <span {...stylex.attrs(stickers.coverFront, (near || peeking) && stickers.coverFrontOpen)}>
-        <span {...stylex.attrs(stickers.coverSticker)}>
-          <LogoMark mark={marks.symbol} {...stylex.attrs(stickers.coverMark)} />
+      <span class="cover-inside"></span>
+      <span class={["cover-front", (near || peeking) && "cover-front-open"]}>
+        <span class="cover-sticker">
+          <LogoMark mark={marks.symbol} class="cover-mark" />
         </span>
       </span>
     </button>
@@ -1197,52 +1177,52 @@
       bind:this={drawer}
       aria-hidden="true"
       inert={!open}
-      {...stylex.attrs(stickers.book, open && stickers.bookOpen)}
+      class={["book", open && "book-open"]}
     >
-      <header {...stylex.attrs(stickers.bookHead)}>
-        <span {...stylex.attrs(stickers.bookCount)}>
+      <header class="book-head">
+        <span class="book-count">
           {items.filter((item) => item.inBook).length}/{items.length}
         </span>
-        <span {...stylex.attrs(stickers.bookActions)}>
-          <button type="button" tabindex="-1" onclick={() => moveAll(false)} disabled={!settled} {...stylex.attrs(stickers.bookAction)}>
+        <span class="book-actions">
+          <button type="button" tabindex="-1" onclick={() => moveAll(false)} disabled={!settled} class="book-action">
             All on page
           </button>
-          <button type="button" tabindex="-1" onclick={() => moveAll(true)} disabled={!settled} {...stylex.attrs(stickers.bookAction)}>
+          <button type="button" tabindex="-1" onclick={() => moveAll(true)} disabled={!settled} class="book-action">
             All in book
           </button>
-          <button type="button" tabindex="-1" onclick={reset} disabled={!settled} {...stylex.attrs(stickers.bookAction)}>Reset</button>
+          <button type="button" tabindex="-1" onclick={reset} disabled={!settled} class="book-action">Reset</button>
         </span>
         <button
           type="button"
           tabindex="-1"
           title="Close"
           onclick={() => (open = false)}
-          {...stylex.attrs(stickers.bookAction, stickers.bookIconAction)}
+          class="book-action book-icon-action"
         >
-          <Icon svg={cross} style={stickers.bookIcon} />
+          <Icon svg={cross} class="book-icon" />
         </button>
       </header>
       {#if shelved}
-        <div {@attach sideways} {...stylex.attrs(stickers.shelf, dragging && stickers.shelfDragging)}>
+        <div {@attach sideways} class={["shelf", dragging && "shelf-dragging"]}>
           {#each CHAPTERS as [chapter, title] (chapter)}
-            <section {...stylex.attrs(stickers.chapter)}>
-              <h2 {...stylex.attrs(stickers.chapterTitle)}>{title}</h2>
-              <ul {...stylex.attrs(stickers.chapterRow)}>
+            <section class="chapter">
+              <h2 class="chapter-title">{title}</h2>
+              <ul class="chapter-row">
                 {#each items.filter((item) => item.chapter === chapter && (SHELF_ORDER.get(item.label) ?? 0) < shelved) as item (item.label)}
                 {@const frame = frameOf(item)}
-                <li {...stylex.attrs(stickers.slot)}>
-                  <span {...stylex.attrs(stickers.slotFrame, stickers.frame(frame.width, frame.aspect))}>
+                <li class="slot">
+                  <span class="slot-frame" style:inline-size={frame.width} style:block-size="calc({frame.width} / {frame.aspect})">
                     {#if item.inBook}
                       {@render sticker(item)}
                     {:else if item.badge}
-                      <span {...stylex.attrs(stickers.slotEdge)}></span>
+                      <span class="slot-edge"></span>
                     {:else}
-                      <svg {...stylex.attrs(stickers.slotOutline)}>
+                      <svg class="slot-outline">
                         <image href={maskOf(cutOf(item.mark), true)} width="100%" height="100%" preserveAspectRatio="none" filter="url(#sticker-outline)" />
                       </svg>
                     {/if}
                   </span>
-                  <span {...stylex.attrs(stickers.slotLabel)}>{item.label}</span>
+                  <span class="slot-label">{item.label}</span>
                 </li>
                 {/each}
               </ul>
@@ -1250,7 +1230,7 @@
           {/each}
         </div>
       {/if}
-      <svg width="0" height="0" {...stylex.attrs(stickers.defs)}>
+      <svg width="0" height="0" class="defs">
         <filter id="sticker-outline">
           <feMorphology in="SourceAlpha" operator="erode" radius="1.25" result="inner" />
           <feComposite in="SourceAlpha" in2="inner" operator="out" result="ring" />
@@ -1261,3 +1241,755 @@
     </div>
   </div>
 
+<style>
+  @keyframes slap {
+    0% {
+      scale: 1.06;
+    }
+
+    55% {
+      scale: 0.97;
+    }
+
+    100% {
+      scale: 1;
+    }
+  }
+
+  @keyframes fall {
+    0% {
+      visibility: hidden;
+      opacity: 0;
+      transform: perspective(var(--sticker-perspective)) translateZ(var(--sticker-fall-height)) translateY(50%) rotateX(calc(var(--sticker-fall-tilt) * -1)) translateY(-50%);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    8% {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    30% {
+      transform: perspective(var(--sticker-perspective)) translateZ(0px) translateY(50%) rotateX(calc(var(--sticker-fall-tilt) * -1)) translateY(-50%);
+      animation-timing-function: cubic-bezier(0.5, 1, 0.89, 1);
+    }
+
+    100% {
+      transform: perspective(var(--sticker-perspective)) translateZ(0px) translateY(50%) rotateX(0deg) translateY(-50%);
+    }
+  }
+
+  @keyframes glint {
+    0% {
+      --sticker-px: 0%;
+      --sticker-py: 0%;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+  }
+
+  @keyframes shift {
+    from {
+      background-position: 0 0, 0% 0%, 0% 0%;
+      filter: hue-rotate(0deg) saturate(2.2) contrast(1.1);
+    }
+
+    to {
+      background-position: 60px 60px, 100% 100%, 100% 100%;
+      filter: hue-rotate(360deg) saturate(2.2) contrast(1.1);
+    }
+  }
+
+  @keyframes sweep {
+    from {
+      background-position: 100% 0;
+    }
+
+    to {
+      background-position: 0% 0;
+    }
+  }
+
+  @keyframes twinkle {
+    0% {
+      opacity: 0.35;
+      background-position: 0 0;
+    }
+
+    50% {
+      opacity: 0.9;
+      background-position: 37px 11px;
+    }
+
+    100% {
+      opacity: 0.35;
+      background-position: 13px 41px;
+    }
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--stack-stickers);
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .lifting {
+    z-index: var(--stack-lifted);
+  }
+
+  .sticker {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    translate: calc(var(--sticker-x) * 1px) calc(var(--sticker-y) * 1px);
+    rotate: calc(var(--sticker-rotate) * 1deg);
+    scale: 1;
+    transform-origin: calc(var(--sticker-ox) * 1px) calc(var(--sticker-oy) * 1px);
+    filter: var(--sticker-shadow);
+    font-size: var(--type-sticker);
+    cursor: default;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: none;
+    transition-duration: var(--duration-slow);
+    transition-timing-function: ease-out;
+
+    @media (--motion) {
+      transition-property: --sticker-peel, --sticker-px, --sticker-py, rotate, scale, filter;
+    }
+  }
+
+  .tracking {
+    transition-property: none;
+
+    @media (--motion) {
+      transition-property: --sticker-px, --sticker-py, rotate, scale, filter;
+    }
+  }
+
+  .held {
+    cursor: grabbing;
+  }
+
+  .measuring {
+    visibility: hidden;
+  }
+
+  .lifted {
+    scale: 1;
+    filter: var(--sticker-lifted-shadow);
+
+    @media (--motion) {
+      scale: 1.06;
+    }
+  }
+
+  .settle {
+    animation-name: none;
+    animation-duration: var(--duration-slow);
+    animation-timing-function: ease-out;
+
+    @media (--motion) {
+      animation-name: slap;
+    }
+  }
+
+  .fall {
+    animation-name: none;
+    animation-duration: calc(var(--duration-fall) * var(--entrance-delay-scale));
+    animation-delay: calc(var(--reveal-delay) * var(--entrance-delay-scale));
+    animation-fill-mode: backwards;
+    animation-play-state: paused;
+
+    @media (--motion) {
+      animation-name: fall;
+    }
+  }
+
+  .glint {
+    animation-name: none;
+    animation-duration: calc(var(--duration-fall) * var(--entrance-delay-scale));
+    animation-delay: calc(var(--reveal-delay) * var(--entrance-delay-scale));
+    animation-fill-mode: backwards;
+    animation-play-state: paused;
+
+    @media (--motion) {
+      animation-name: glint;
+    }
+  }
+
+  .falling {
+    animation-play-state: running;
+  }
+
+  .body {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    block-size: 100%;
+    padding: var(--sticker-border);
+    background-color: var(--sticker-paper);
+    clip-path: polygon(calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-ux) - 1000 * var(--sticker-uy) + 0 * var(--sticker-ux)) * 1px) calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-uy) + 1000 * var(--sticker-ux) + 0 * var(--sticker-uy)) * 1px), calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-ux) - (-1 * 1000) * var(--sticker-uy) + 0 * var(--sticker-ux)) * 1px) calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-uy) + (-1 * 1000) * var(--sticker-ux) + 0 * var(--sticker-uy)) * 1px), calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-ux) - (-1 * 1000) * var(--sticker-uy) + 1000 * var(--sticker-ux)) * 1px) calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-uy) + (-1 * 1000) * var(--sticker-ux) + 1000 * var(--sticker-uy)) * 1px), calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-ux) - 1000 * var(--sticker-uy) + 1000 * var(--sticker-ux)) * 1px) calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-uy) + 1000 * var(--sticker-ux) + 1000 * var(--sticker-uy)) * 1px));
+  }
+
+  .face {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+  }
+
+  .round {
+    border-radius: 50%;
+  }
+
+  .mask {
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+
+  .cut-body {
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .cut-paper {
+    position: absolute;
+    inset: 0;
+    background-color: var(--sticker-paper);
+  }
+
+  .cut-face {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cut-colour {
+    position: absolute;
+    object-fit: contain;
+  }
+
+  .paint-outline {
+    stroke: var(--opera-teal);
+  }
+
+  .paint-teal {
+    fill: var(--opera-teal);
+    stroke: none;
+  }
+
+  .paint-shade {
+    fill: var(--opera-rust);
+    stroke: none;
+  }
+
+  .paint-podium {
+    fill: var(--opera-stone);
+    stroke: var(--opera-teal);
+  }
+
+  .paint-grain {
+    stroke: var(--opera-grain);
+  }
+
+  .paint-rib {
+    stroke: var(--opera-sail-light);
+  }
+
+  .paint-eye {
+    fill: var(--brand-claude-dark);
+  }
+
+  .cut-art {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .face :global(.badge-mark) {
+    display: block;
+    min-inline-size: 0;
+    min-block-size: 0;
+    inline-size: 58%;
+    block-size: auto;
+  }
+
+  .holo {
+    background-color: var(--sticker-silver-light);
+    background-image: var(--glitter), linear-gradient(125deg, var(--holo-1), var(--holo-2), var(--holo-3), var(--holo-4), var(--holo-5), var(--holo-1));
+    background-size: 90px, 400% 400%;
+    background-position: 0 0, var(--sticker-px) var(--sticker-py);
+    background-blend-mode: soft-light, multiply;
+  }
+
+  .chrome {
+    background-color: var(--chrome-mid);
+    background-image: var(--chrome);
+  }
+
+  .foil {
+    background-image: var(--glitter), conic-gradient(from 200deg, var(--sticker-iris-1), var(--sticker-iris-2), var(--sticker-iris-3), var(--sticker-iris-4), var(--sticker-iris-1)), linear-gradient(125deg, var(--holo-1), var(--holo-2), var(--holo-3), var(--holo-4), var(--holo-5), var(--holo-1));
+    background-size: 60px 60px, 200% 200%, 300% 300%;
+    background-blend-mode: overlay, normal, normal;
+    filter: saturate(1.3);
+    animation-duration: var(--duration-holo);
+    animation-timing-function: linear;
+    animation-direction: alternate;
+    animation-iteration-count: infinite;
+  }
+
+  .foil-lit {
+    animation-name: none;
+
+    @media (--motion) {
+      animation-name: shift;
+    }
+  }
+
+  .face :global(.pixel-mark) {
+    position: relative;
+    z-index: 1;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+
+    @media (--phone) {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+    }
+  }
+
+  .glitter {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--glitter);
+    background-size: 45px 45px;
+    opacity: 0;
+    pointer-events: none;
+    animation-duration: var(--duration-holo-twinkle);
+    animation-timing-function: steps(3);
+    animation-iteration-count: infinite;
+  }
+
+  .glitter-lit {
+    opacity: 0.9;
+    animation-name: none;
+
+    @media (--motion) {
+      animation-name: twinkle;
+    }
+  }
+
+  .sweep {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(115deg, var(--sticker-clear) 30%, var(--sticker-iris-1) 40%, var(--sticker-iris-2) 46%, var(--sticker-iris-3) 52%, var(--sticker-iris-4) 58%, var(--sticker-clear) 68%);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    opacity: 0;
+    pointer-events: none;
+    animation-duration: var(--duration-holo-sweep);
+    animation-timing-function: ease-in-out;
+    animation-direction: alternate;
+    animation-iteration-count: infinite;
+  }
+
+  .sweep-lit {
+    opacity: 0.6;
+    animation-name: none;
+
+    @media (--motion) {
+      animation-name: sweep;
+    }
+  }
+
+  .sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .holo-sheen {
+    background-image: radial-gradient(circle at var(--sticker-px) var(--sticker-py), var(--specular-light), var(--sticker-clear) 45%), linear-gradient(115deg, var(--sticker-clear) 30%, var(--sticker-iris-1) 40%, var(--sticker-iris-2) 46%, var(--sticker-iris-3) 52%, var(--sticker-iris-4) 58%, var(--sticker-clear) 68%);
+    background-size: 100% 100%, 300% 100%;
+    background-position: 0 0, var(--sticker-px) var(--sticker-py);
+    opacity: 0.7;
+  }
+
+  .chrome-sheen {
+    background-image: radial-gradient(circle at var(--sticker-px) var(--sticker-py), var(--specular-light), var(--sticker-clear) 45%), linear-gradient(110deg, var(--sticker-clear) 40%, var(--sticker-streak) 48%, var(--sticker-clear) 56%);
+    background-size: 100% 100%, 260% 100%;
+    background-position: 0 0, var(--sticker-px) 0;
+  }
+
+  .flap-shadow {
+    position: absolute;
+    inset: 0;
+    filter: var(--flap-shadow);
+    pointer-events: none;
+    opacity: clamp(0, var(--sticker-peel), 1);
+  }
+
+  .flap {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-ux) - 1000 * var(--sticker-uy) + 0 * var(--sticker-ux)) * 1px) calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-uy) + 1000 * var(--sticker-ux) + 0 * var(--sticker-uy)) * 1px), calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-ux) - (-1 * 1000) * var(--sticker-uy) + 0 * var(--sticker-ux)) * 1px) calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-uy) + (-1 * 1000) * var(--sticker-ux) + 0 * var(--sticker-uy)) * 1px), calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-ux) - (-1 * 1000) * var(--sticker-uy) + (-1 * 1000) * var(--sticker-ux)) * 1px) calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-uy) + (-1 * 1000) * var(--sticker-ux) + (-1 * 1000) * var(--sticker-uy)) * 1px), calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-ux) - 1000 * var(--sticker-uy) + (-1 * 1000) * var(--sticker-ux)) * 1px) calc(((var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-uy) + 1000 * var(--sticker-ux) + (-1 * 1000) * var(--sticker-uy)) * 1px));
+    transform: matrix(calc(1 - 2 * var(--sticker-ux) * var(--sticker-ux)), calc(-2 * var(--sticker-ux) * var(--sticker-uy)), calc(-2 * var(--sticker-ux) * var(--sticker-uy)), calc(1 - 2 * var(--sticker-uy) * var(--sticker-uy)), calc(2 * (var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-ux)), calc(2 * (var(--sticker-fold-min) + var(--sticker-peel)) * var(--sticker-uy)));
+    transform-origin: 0 0;
+  }
+
+  .flap-paper {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(calc(var(--sticker-fold-angle) * 1deg), var(--sticker-backing-light) 0, var(--sticker-backing) calc(calc((var(--sticker-peel) + var(--sticker-fold-offset)) * 1px) * 0.55), var(--sticker-backing-shade) calc(calc((var(--sticker-peel) + var(--sticker-fold-offset)) * 1px) - 7px), var(--sticker-crease) calc(calc((var(--sticker-peel) + var(--sticker-fold-offset)) * 1px) - 1.5px), var(--sticker-backing) calc((var(--sticker-peel) + var(--sticker-fold-offset)) * 1px));
+  }
+
+  .ring-svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+    touch-action: none;
+  }
+
+  .inert-svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .inert {
+    fill: var(--sticker-clear);
+    stroke: var(--sticker-clear);
+    cursor: default;
+  }
+
+  .ring {
+    fill: none;
+    stroke: var(--sticker-clear);
+    cursor: grab;
+  }
+
+  .cover {
+    position: fixed;
+    z-index: var(--stack-book);
+    pointer-events: auto;
+    inset-block-end: calc(var(--bar-offset) + env(safe-area-inset-bottom));
+    inset-block-start: auto;
+    inset-inline-end: var(--space-24);
+    inline-size: 2.6rem;
+    block-size: 3.2rem;
+    border-start-start-radius: var(--radius-xs);
+    border-end-start-radius: var(--radius-xs);
+    border-start-end-radius: var(--radius-md);
+    border-end-end-radius: var(--radius-md);
+    background-color: var(--sticker-clear);
+    box-shadow: var(--book-cover-shadow);
+    perspective: 10rem;
+    rotate: -8deg;
+    translate: 0 0;
+    scale: 1;
+    transform-origin: bottom right;
+    transition-property: none;
+    transition-duration: var(--duration-slow);
+    transition-timing-function: ease-out;
+
+    @media (--phone) {
+      inset-block-end: auto;
+      inset-block-start: calc(1.15rem + env(safe-area-inset-top));
+      inset-inline-end: var(--space-16);
+      transform-origin: top right;
+    }
+
+    &:hover {
+      rotate: -3deg;
+      translate: 0 -0.15rem;
+    }
+
+    @media (--motion) {
+      transition-property: rotate, translate, scale;
+    }
+  }
+
+  .cover-ready {
+    scale: 1.35;
+    rotate: -3deg;
+
+    &:hover {
+      rotate: -3deg;
+    }
+  }
+
+  .cover-near {
+    scale: 1.6;
+    rotate: 0deg;
+
+    &:hover {
+      rotate: 0deg;
+    }
+  }
+
+  .cover-open {
+    rotate: 3deg;
+    translate: 0 -0.25rem;
+
+    &:hover {
+      rotate: 3deg;
+      translate: 0 -0.25rem;
+    }
+  }
+
+  .cover-inside {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--book-graph-paper);
+    background-size: 0.3rem 0.3rem;
+    box-shadow: inset var(--space-4) 0 0 var(--sticker-green);
+    background-color: var(--book-inside);
+  }
+
+  .cover-front {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--book-graph-paper);
+    background-size: 0.3rem 0.3rem;
+    box-shadow: inset var(--space-4) 0 0 var(--sticker-green);
+    display: grid;
+    place-items: center;
+    background-color: var(--book-paper);
+    transform-origin: left center;
+    transform: rotateY(0deg);
+    transition-property: none;
+    transition-duration: var(--duration-slow);
+    transition-timing-function: ease-out;
+
+    @media (--motion) {
+      transition-property: transform;
+    }
+  }
+
+  .cover-front-open {
+    transform: rotateY(-70deg);
+  }
+
+  .cover-sticker {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-inline-start: var(--space-4);
+    border-width: 0.12rem;
+    border-style: solid;
+    border-color: var(--sticker-paper);
+    border-radius: 50%;
+    background-color: var(--sticker-green);
+    color: var(--sticker-graphite);
+    filter: var(--sticker-shadow);
+    rotate: 12deg;
+  }
+
+  .cover-sticker :global(.cover-mark) {
+    inline-size: 0.85rem;
+    block-size: auto;
+  }
+
+  .book {
+    position: fixed;
+    z-index: var(--stack-book);
+    pointer-events: auto;
+    inset-inline: var(--space-16);
+    inset-block-end: calc(var(--above-bar) + env(safe-area-inset-bottom));
+    inset-block-start: auto;
+    display: grid;
+    border-radius: var(--radius-card);
+    background-color: var(--book-paper);
+    background-image: var(--book-graph-paper);
+    background-size: var(--graph-paper-size);
+    box-shadow: var(--book-shadow);
+    color: var(--book-ink);
+    font-size: var(--type-small);
+    translate: 0 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition-property: visibility;
+    transition-duration: var(--duration-slow);
+    transition-timing-function: ease-out;
+
+    @media (--phone) {
+      inset-block-end: auto;
+      inset-block-start: calc(5rem + env(safe-area-inset-top));
+      translate: 0 -1rem;
+    }
+
+    @media (--motion) {
+      transition-property: translate, opacity, visibility;
+    }
+  }
+
+  .book-open {
+    translate: 0 0;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .book-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+    padding-inline-start: var(--space-16);
+    padding-inline-end: var(--space-8);
+    border-block-end-width: 1px;
+    border-block-end-style: solid;
+    border-block-end-color: var(--book-rule);
+  }
+
+  .book-count {
+    margin-inline-end: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .book-actions {
+    display: flex;
+    gap: var(--space-4);
+    order: 0;
+    inline-size: auto;
+    margin-inline-start: 0;
+
+    @media (--phone) {
+      order: 1;
+      inline-size: 100%;
+      margin-inline-start: calc(-1 * var(--space-10));
+    }
+  }
+
+  .book-action {
+    min-block-size: var(--space-32);
+    padding-inline: var(--space-10);
+    border-radius: var(--radius-sm);
+    background-color: var(--sticker-clear);
+
+    &:hover:enabled {
+      background-color: var(--book-action);
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  .book-icon-action {
+    display: grid;
+    place-items: center;
+    inline-size: var(--space-32);
+    block-size: var(--space-32);
+    padding: 0;
+  }
+
+  .book-icon-action :global(.book-icon) {
+    inline-size: var(--space-16);
+    block-size: var(--space-16);
+  }
+
+  .shelf {
+    display: flex;
+    gap: var(--space-48);
+    padding-block: var(--space-16);
+    padding-inline: var(--space-24);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--book-ink-muted) var(--sticker-clear);
+    cursor: grab;
+    user-select: none;
+
+    @media (--phone) {
+      padding-inline: var(--space-16);
+    }
+  }
+
+  .shelf-dragging {
+    cursor: grabbing;
+  }
+
+  .chapter {
+    display: grid;
+    align-content: start;
+    gap: var(--space-12);
+    flex-shrink: 0;
+  }
+
+  .chapter-title {
+    font-size: var(--type-small);
+    font-weight: 600;
+    color: var(--book-ink-secondary);
+  }
+
+  .chapter-row {
+    display: flex;
+    gap: var(--space-16);
+    padding: 0;
+    list-style: none;
+  }
+
+  .slot {
+    display: grid;
+    grid-template-rows: 5.5rem auto;
+    justify-items: center;
+    gap: var(--space-8);
+    inline-size: 6.5rem;
+    text-align: center;
+  }
+
+  .slot-frame {
+    position: relative;
+    display: block;
+    align-self: center;
+    font-size: var(--type-sticker);
+  }
+
+  .slot-outline {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    color: var(--book-ink-muted);
+  }
+
+  .slot-edge {
+    position: absolute;
+    inset: 0;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--book-ink-muted);
+    border-radius: 50%;
+  }
+
+  .slot-label {
+    color: var(--book-ink-muted);
+    line-height: 1.3;
+  }
+
+  .defs {
+    position: absolute;
+  }
+</style>

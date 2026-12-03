@@ -1,6 +1,4 @@
 <script lang="ts" module>
-  import * as stylex from "@stylexjs/stylex";
-  import { font, radius, reading, space } from "#lib/styles/tokens.stylex.ts";
 
   const DURATION = 10000;
   const FIRST = 0.06;
@@ -81,36 +79,15 @@
     { opacity: 0, offset: 1 },
   ];
 
-  const scene = stylex.create({
-    code: {
-      flexGrow: 1.7,
-    },
-    lines: {
-      display: "grid",
-      paddingBlock: space["--space-16"],
-      paddingInline: space["--space-12"],
-      fontFamily: font["--font-mono"],
-      fontSize: reading["--type-caption"],
-      lineHeight: 1.6,
-    },
-    line: {
-      paddingInlineEnd: space["--space-8"],
-      borderRadius: radius["--radius-xs"],
-      whiteSpace: "pre-wrap",
-      paddingInlineStart: `calc(${space["--space-8"]} + 6ch)`,
-      textIndent: "-6ch",
-    },
-  });
 </script>
 
 <script lang="ts">
+  import "#lib/styles/board.css";
   import type { Attachment } from "svelte/attachments";
   import Icon from "#lib/icons/Icon.svelte";
   import pixelLaptop from "#lib/icons/pixel-laptop.svg?raw";
   import pixelList from "#lib/icons/pixel-list.svg?raw";
   import Playback from "#lib/Playback.svelte";
-  import { board } from "#lib/styles/board.ts";
-  import { type } from "#lib/styles/shared.ts";
   import CodeLine from "./CodeLine.svelte";
 
   const animate =
@@ -128,36 +105,36 @@
 
 <Playback title="What a car page tells search engines" detail="the page's own data, as JSON-LD">
   <div
-    {...stylex.attrs(board.row)}
+    class="board-row"
     role="img"
     aria-label="A used Dacia Duster's page, and the structured data it carries: a car and a product, Dacia Duster TCe 140, 11,995 km, petrol, 21,290 euros, sold by Autohaus Brunkhorst Bremervörde"
   >
-    <section {...stylex.attrs(board.panel)}>
-      <header {...stylex.attrs(board.head, type.caps)}><Icon svg={pixelLaptop} style={board.icon} />Car page</header>
-      <div {...stylex.attrs(board.body)}>
+    <section class="board-panel">
+      <header class="board-head type-caps"><Icon svg={pixelLaptop} class="board-icon" />Car page</header>
+      <div class="board-body">
         {#each fields as [key, value], at (key)}
-          <div {...stylex.attrs(board.field, board.stack)}>
-            <span {@attach animate(lit(at))} {...stylex.attrs(board.glow)}></span>
-            <span {...stylex.attrs(board.key)}>{key}</span>
-            <span {...stylex.attrs(board.value)}>{value}</span>
+          <div class="board-field board-stack">
+            <span {@attach animate(lit(at))} class="board-glow"></span>
+            <span class="board-key">{key}</span>
+            <span class="board-value">{value}</span>
           </div>
         {/each}
       </div>
     </section>
-    <span {...stylex.attrs(board.link)} aria-hidden="true">
-      <span {@attach animate(flowing())} {...stylex.attrs(board.beam)}></span>
-      <span {...stylex.attrs(board.end, board.from)}></span>
-      <span {...stylex.attrs(board.end, board.to)}></span>
-      {#each fields as [key], at (key)}<span {@attach animate(travel(at))} {...stylex.attrs(board.packet)}></span>{/each}
+    <span class="board-link" aria-hidden="true">
+      <span {@attach animate(flowing())} class="board-beam"></span>
+      <span class="board-end board-from"></span>
+      <span class="board-end board-to"></span>
+      {#each fields as [key], at (key)}<span {@attach animate(travel(at))} class="board-packet"></span>{/each}
     </span>
-    <section {...stylex.attrs(board.panel, scene.code)}>
-      <header {...stylex.attrs(board.head, type.caps)}>
-        <Icon svg={pixelList} style={board.icon} />JSON-LD<span {...stylex.attrs(board.meta)}>schema.org</span>
+    <section class="board-panel code">
+      <header class="board-head type-caps">
+        <Icon svg={pixelList} class="board-icon" />JSON-LD<span class="board-meta">schema.org</span>
       </header>
-      <div {...stylex.attrs(scene.lines)}>
+      <div class="lines">
         {#each data as [line, at], i (i)}
-          <span {...stylex.attrs(board.stack, scene.line)}>
-            {#if at !== NONE}<span {@attach animate(lit(at))} {...stylex.attrs(board.glow)}></span>{/if}
+          <span class="board-stack line">
+            {#if at !== NONE}<span {@attach animate(lit(at))} class="board-glow"></span>{/if}
             <span {@attach animate(reveal(at))}><CodeLine {line} /></span>
           </span>
         {/each}
@@ -165,3 +142,26 @@
     </section>
   </div>
 </Playback>
+
+<style>
+  .code {
+    flex-grow: 1.7;
+  }
+
+  .lines {
+    display: grid;
+    padding-block: var(--space-16);
+    padding-inline: var(--space-12);
+    font-family: var(--font-mono);
+    font-size: var(--type-caption);
+    line-height: 1.6;
+  }
+
+  .line {
+    padding-inline-end: var(--space-8);
+    border-radius: var(--radius-xs);
+    white-space: pre-wrap;
+    padding-inline-start: calc(var(--space-8) + 6ch);
+    text-indent: -6ch;
+  }
+</style>

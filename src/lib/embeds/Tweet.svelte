@@ -1,105 +1,3 @@
-<script module lang="ts">
-  import * as stylex from "@stylexjs/stylex";
-  import { color, effect, layout, marks, media, motion, radius, space, text, vars } from "#lib/styles/tokens.stylex.ts";
-
-  const tweet = stylex.create({
-    card: {
-      display: "grid",
-      rowGap: space["--space-16"],
-      paddingBlock: space["--space-16"],
-      paddingInline: layout["--box-pad"],
-      color: { default: color["--text"], ":hover": color["--text"] },
-      textDecoration: "none",
-      [vars["--edge"]]: {
-        default: effect["--card-edge"],
-        ":hover": effect["--secondary-hover-edge"],
-        ":focus-visible": effect["--secondary-hover-edge"],
-      },
-    },
-    author: {
-      display: "grid",
-      gridTemplateColumns: "auto minmax(0, 1fr) auto",
-      alignItems: "center",
-      columnGap: space["--space-12"],
-    },
-    avatar: {
-      inlineSize: "2.5rem",
-      blockSize: "2.5rem",
-      borderRadius: "50%",
-      backgroundColor: marks["--chip-fill"],
-    },
-    names: {
-      display: "grid",
-      lineHeight: 1.3,
-    },
-    handle: {
-      color: color["--text-muted"],
-      fontSize: text["--type-small"],
-    },
-    logo: {
-      alignSelf: "start",
-      inlineSize: "1.25rem",
-      blockSize: "1.25rem",
-      color: { default: color["--text-muted"], [stylex.when.ancestor(":hover")]: color["--text"] },
-      transitionProperty: { default: "none", [media.motion]: "color" },
-      transitionDuration: motion["--duration-base"],
-    },
-    text: {
-      whiteSpace: "pre-line",
-    },
-    media: {
-      display: "block",
-      inlineSize: "100%",
-      blockSize: "auto",
-      maxBlockSize: "32rem",
-      objectFit: "cover",
-      borderRadius: radius["--radius-md"],
-      backgroundColor: marks["--chip-fill"],
-    },
-    frame: {
-      position: "relative",
-      display: "grid",
-      placeItems: "center",
-    },
-    play: {
-      position: "absolute",
-      inlineSize: space["--space-48"],
-      blockSize: space["--space-48"],
-      padding: space["--space-12"],
-      borderRadius: "50%",
-      backgroundColor: color["--pill"],
-      backdropFilter: "blur(8px)",
-      color: color["--text"],
-    },
-    meta: {
-      display: "flex",
-      flexWrap: "wrap",
-      alignItems: "center",
-      columnGap: space["--space-16"],
-      rowGap: space["--space-4"],
-      color: color["--text-muted"],
-      fontSize: text["--type-small"],
-    },
-    count: {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: space["--space-4"],
-    },
-    icon: {
-      inlineSize: "1em",
-      blockSize: "1em",
-    },
-    date: {
-      marginInlineStart: "auto",
-    },
-    fallback: {
-      display: "flex",
-      alignItems: "center",
-      gap: space["--space-12"],
-    },
-  });
-</script>
-
 <script lang="ts">
   import Icon from "#lib/icons/Icon.svelte";
   import likes from "#lib/icons/likes.svg?raw";
@@ -107,7 +5,6 @@
   import replies from "#lib/icons/replies.svg?raw";
   import x from "#lib/icons/x.svg?raw";
   import type { EmbedProps, TweetData } from "./props";
-  import { glass, screenReader } from "#lib/styles/shared.ts";
 
   let { id, data }: EmbedProps<"tweet"> & { data?: TweetData } = $props();
 
@@ -119,14 +16,14 @@
 </script>
 
 {#snippet logo()}
-  <Icon svg={x} style={tweet.logo} />
+  <Icon svg={x} class="logo" />
 {/snippet}
 
-<a {href} target="_blank" rel="noopener" {...stylex.attrs(glass.edge, glass.card, glass.focus, tweet.card)}>
+<a {href} target="_blank" rel="noopener" class="glass-edge glass-card glass-focus card">
   {#if data}
-    <header {...stylex.attrs(tweet.author)}>
+    <header class="author">
       <img
-        {...stylex.attrs(tweet.avatar)}
+        class="avatar"
         src={data.avatar}
         alt=""
         width="40"
@@ -134,17 +31,17 @@
         loading="lazy"
         decoding="async"
       />
-      <span {...stylex.attrs(tweet.names)}>
+      <span class="names">
         <span>{data.name}</span>
-        <span {...stylex.attrs(tweet.handle)}>@{data.handle}</span>
+        <span class="handle">@{data.handle}</span>
       </span>
       {@render logo()}
     </header>
-    <p {...stylex.attrs(tweet.text)}>{data.text}</p>
+    <p class="text">{data.text}</p>
     {#if data.media}
-      <span {...stylex.attrs(tweet.frame)}>
+      <span class="frame">
         <img
-          {...stylex.attrs(tweet.media)}
+          class="media"
           src={data.media.src}
           alt={data.media.alt ?? ""}
           width={data.media.width}
@@ -153,25 +50,149 @@
           decoding="async"
         />
         {#if data.media.video}
-          <Icon svg={play} style={tweet.play} />
+          <Icon svg={play} class="play" />
         {/if}
       </span>
     {/if}
-    <footer {...stylex.attrs(tweet.meta)}>
-      <span {...stylex.attrs(tweet.count)}>
-        <Icon svg={replies} style={tweet.icon} />
-        {count.format(data.replies)}<span {...stylex.attrs(screenReader.only)}> replies</span>
+    <footer class="meta">
+      <span class="count">
+        <Icon svg={replies} class="icon" />
+        {count.format(data.replies)}<span class="visually-hidden"> replies</span>
       </span>
-      <span {...stylex.attrs(tweet.count)}>
-        <Icon svg={likes} style={tweet.icon} />
-        {count.format(data.likes)}<span {...stylex.attrs(screenReader.only)}> likes</span>
+      <span class="count">
+        <Icon svg={likes} class="icon" />
+        {count.format(data.likes)}<span class="visually-hidden"> likes</span>
       </span>
-      <time {...stylex.attrs(tweet.date)} datetime={data.date}>{day.format(new Date(data.date))}</time>
+      <time class="date" datetime={data.date}>{day.format(new Date(data.date))}</time>
     </footer>
   {:else}
-    <span {...stylex.attrs(tweet.fallback)}>
+    <span class="fallback">
       {@render logo()}
       View the post on X
     </span>
   {/if}
 </a>
+
+<style>
+  .card {
+    display: grid;
+    row-gap: var(--space-16);
+    padding-block: var(--space-16);
+    padding-inline: var(--box-pad);
+    color: var(--text);
+    text-decoration: none;
+    --edge: var(--card-edge);
+
+    &:hover {
+      color: var(--text);
+      --edge: var(--secondary-hover-edge);
+    }
+
+    &:focus-visible {
+      --edge: var(--secondary-hover-edge);
+    }
+  }
+
+  .author {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-12);
+  }
+
+  .avatar {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    background-color: var(--chip-fill);
+  }
+
+  .names {
+    display: grid;
+    line-height: 1.3;
+  }
+
+  .handle {
+    color: var(--text-muted);
+    font-size: var(--type-small);
+  }
+
+  .card :global(.logo) {
+    align-self: start;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    color: var(--text-muted);
+    transition-property: none;
+    transition-duration: var(--duration-base);
+
+    @media (--motion) {
+      transition-property: color;
+    }
+  }
+
+  .card:hover :global(.logo) {
+    color: var(--text);
+  }
+
+  .text {
+    white-space: pre-line;
+  }
+
+  .media {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 32rem;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    background-color: var(--chip-fill);
+  }
+
+  .frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .frame :global(.play) {
+    position: absolute;
+    inline-size: var(--space-48);
+    block-size: var(--space-48);
+    padding: var(--space-12);
+    border-radius: 50%;
+    background-color: var(--pill);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-16);
+    row-gap: var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--type-small);
+  }
+
+  .count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .count :global(.icon) {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  .date {
+    margin-inline-start: auto;
+  }
+
+  .fallback {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+  }
+</style>

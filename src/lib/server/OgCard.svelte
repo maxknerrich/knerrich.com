@@ -2,7 +2,7 @@
   import { render } from "svelte/server";
   import Mark from "#lib/logos/Mark.svelte";
   import { symbol } from "#lib/stickers/marks.ts";
-  import { palette, surface } from "#lib/styles/tokens.stylex.ts";
+  import { palette, surface } from "#lib/styles/tokens.ts";
   import type { Card } from "./og.ts";
 
   const MARGIN = 96;

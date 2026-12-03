@@ -1,10 +1,7 @@
-import * as stylex from "@stylexjs/stylex";
-import type { StyleXStyles } from "@stylexjs/stylex";
 import type { Element, ElementContent } from "hast";
 import { Context, Effect, Layer, Schema } from "effect";
 import type { Tokens } from "marked";
 import { createCssVariablesTheme, createHighlighter, type ShikiTransformer } from "shiki";
-import { code } from "#lib/styles/code.ts";
 import { ContentError } from "#lib/writing/frontmatter.ts";
 import { CODE_LANGS, CodeLang, CodeMeta, parseCodeInfo } from "#lib/writing/syntax.ts";
 
@@ -19,20 +16,18 @@ export type CodeBlock = {
 const PLAIN = "txt";
 const isCodeLang = Schema.is(CodeLang);
 
-const classes = (style: StyleXStyles) => stylex.props(style).className?.split(" ") ?? [];
 const isElement = (node: ElementContent): node is Element => node.type === "element";
 
 const styled: ShikiTransformer = {
   name: "site:styled",
   code(node) {
     const lines = node.children.filter(isElement);
-    for (const [index, line] of lines.entries())
-      line.properties = { class: classes(code.line), dataLine: index + 1 };
+    for (const [index, line] of lines.entries()) line.properties = { dataLine: index + 1 };
     node.children = lines;
-    node.properties = { class: classes(code.code) };
+    node.properties = {};
   },
   pre(node) {
-    node.properties = { class: classes(code.pre), tabindex: 0 };
+    node.properties = { tabindex: 0 };
   },
 };
 

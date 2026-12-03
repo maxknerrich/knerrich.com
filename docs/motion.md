@@ -1,17 +1,17 @@
 # Motion
 
-Durations and curves are the `motion` tokens in `src/lib/styles/tokens.stylex.ts`. The visualizations' motion is in [embeds.md](embeds.md).
+Durations and curves are the `motion` tokens in `src/lib/styles/tokens.ts`. The visualizations' motion is in [embeds.md](embeds.md).
 
 ## Reduced motion and no JavaScript
 
-- Every transition and animation sits behind `media.motion` (`tokens.stylex.ts`) and defaults to `none`.
+- Every transition and animation sits behind `@media (--motion)` and defaults to `none`.
 - Entrances that start hidden and wait for JavaScript to play use `media.entrance` instead, which also needs `scripting: enabled`. Without JavaScript, everything is there.
 - Motion done in JavaScript checks `prefersReducedMotion` from `svelte/motion` itself: `followScroll`, `TypeIn`, `Playback`, `Stepper` autoplay, the stickers.
 - Smooth scrolling (`app.css`) is switched off across page changes in `+layout.svelte`, so a new page doesn't glide to its top.
 
 ## Entrances
 
-- `scroll.reveal` (`shared.ts`) is a time-based CSS animation, paused by `--play` (`vars` in `tokens.stylex.ts`) until `playInView` (`src/lib/in-view.ts`) sets it to `running`. Time-based, not scroll-driven, so it's smooth however fast the scroll, and nothing updates while scrolling past.
+- `scroll-reveal` (`shared.css`) is a time-based CSS animation, paused by `--play` (`vars` in `tokens.ts`) until `playInView` (`src/lib/in-view.ts`) sets it to `running`. Time-based, not scroll-driven, so it's smooth however fast the scroll, and nothing updates while scrolling past.
 - It plays once: one shared `IntersectionObserver` fires when an element is 10% above the bottom of the viewport, then stops watching it.
 - `playInTurn(after)` staggers elements that enter together by 70ms. Elements already in view when the page loads also wait `after` ms.
 - `scroll.now` plays at once, `scroll.later` waits `--reveal-later`, `reveal.delay()` sets any delay.
@@ -34,7 +34,7 @@ The project grid grows and its images drift with the scroll (`src/routes/+page.s
 
 ## Scroll-driven CSS
 
-The case study hero sinks and its cover rises with `animation-timeline` (`src/routes/projects/[slug]/case-study.styles.ts`). They're guarded by `media.scrollTimeline` (`@supports`): without support, they would play once on load as ordinary animations.
+The case study hero sinks and its cover rises with `animation-timeline` (`src/routes/projects/[slug]/+page.svelte`). They're guarded by `@supports (animation-timeline: scroll())`: without support, they would play once on load as ordinary animations.
 
 ## Brand glow
 
@@ -48,14 +48,14 @@ The landing page's "Scroll to explore" link shimmers by moving its `background-p
 
 ## Bottom bar
 
-- **Nav keys.** Any page change (the nav, a link, back and forward) swaps the lit key, with a sound. It runs in `onNavigate`, before the new page renders, so the old item gets `nav.releasing`'s delay as it stops being current. The delay is `timing.switchDelayMs` (`tokens.stylex.ts`), read by `--switch-delay` and `presetKey`'s second clack. A transition keeps the delay it started with, so `nav.releasing` is dropped at the old key's `transitionrun`, as soon as its delayed transitions exist. With reduced motion nothing transitions, and the class stays until the next switch, where it does nothing. `BottomBar.svelte` must keep the comparison in `{@const released}`: inline in `stylex.attrs`, Svelte compiles it to `$.strict_equals(…)`, which the StyleX compiler rejects ("Unsupported expression: CallExpression").
+- **Nav keys.** Any page change (the nav, a link, back and forward) swaps the lit key, with a sound. It runs in `onNavigate`, before the new page renders, so the old item gets `.releasing`'s delay as it stops being current. The delay is `timing.switchDelayMs` (`tokens.ts`), read by `--switch-delay` and `presetKey`'s second clack. A transition keeps the delay it started with, so `releasing` is dropped at the old key's `transitionrun`, as soon as its delayed transitions exist. With reduced motion nothing transitions, and the class stays until the next switch, where it does nothing.
 - **Contact card.** A popover. Opening and closing are both CSS transitions: it grows from `@starting-style` and shrinks back on `:not(:popover-open)`, and its rows rise in one after another from their own `@starting-style`. Not a JavaScript animation started from `toggle`: that event comes after the card is shown, so the browser could paint it full size or part-way grown before the animation began, and the open stuttered. The origin is the Contact button's offset from the bar's centre (the card and the bar are both centred on the page), measured in `beforetoggle` and written with `flushSync`, so it's set before the card's first frame. `display` and `overlay` are transitioned with `transition-behavior: allow-discrete`, so it stays shown and in the top layer until the shrink is done.
 - **Buttons** use the plain `ease-out`, not `--ease-out`: that one is nearly done after a frame or two.
 
 ## Offer stickers
 
-The round sticker on each offer card is a peelable `foil` badge (see [stickers.md](stickers.md)). While it's lit, its foil runs through its colours, back and forth so the gradient never wraps, a sheen sweeps across and the glitter twinkles. It's lit while its card is hovered or focused and it still sits on it, and while the sticker itself is hovered or held. The sticker is in the sticker layer, not inside the card, so the card's `:hover` can't reach it as an ancestor (`cardMarker`): `lightWithCards` in `Stickers.svelte` watches each card's pointer and focus instead. The sheen and glitter are plain alpha, like the other stickers', with no `mix-blend-mode`.
+The round sticker on each offer card is a peelable `foil` badge (see [stickers.md](stickers.md)). While it's lit, its foil runs through its colours, back and forth so the gradient never wraps, a sheen sweeps across and the glitter twinkles. It's lit while its card is hovered or focused and it still sits on it, and while the sticker itself is hovered or held. The sticker is in the sticker layer, not inside the card, so the card's `:hover` can't reach it as an ancestor: `lightWithCards` in `Stickers.svelte` watches each card's pointer and focus instead. The sheen and glitter are plain alpha, like the other stickers', with no `mix-blend-mode`.
 
 ## Roll
 
-`Roll.svelte` rolls link text on hover and keyboard focus. The trigger is the link's `:hover`, read through `rollMarker` (`tokens.stylex.ts`), so the link around it must carry `rollMarker`. The rolled-in line is `aria-hidden`.
+`Roll.svelte` rolls link text on hover and keyboard focus. The trigger is `:hover` or `:focus-visible` on an ancestor with the class `roll`, so the link around it must carry `roll`. The rolled-in line is `aria-hidden`.

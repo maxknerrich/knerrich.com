@@ -14,7 +14,7 @@ How the site is built, checked and deployed. For writing content, see [content.m
 - `enhancedImages()` resizes and converts images (AVIF, WebP) at build. It must come before `sveltekit()` in `plugins`.
 - Article images, covers and compare images are made 1920, 1600, 1440, 1280, 1120, 750 and 640 pixels wide, so each common screen gets the first width at or above what it shows: 750 for a 2x phone, 1120 for a 3x phone, 1600 for a 2x tablet, 1440 for a cover and 1120 for an article image on a 1x laptop, and 1920 for 2x laptops. Imagetools never enlarges, so a smaller source gets fewer. Cards are made 1920, 1280, 960, 800 and 640 wide: a card fills half the page, so a 2x phone and a 1x laptop get 800, and a 1x desktop 960.
 - `sizes` (`imageSizes` in `markdown/figures.ts`) follows the layout: an image spans the page less its margins (`--page-margin`, `clamp(1rem, 2.8vw, 2.5rem)`), so `calc(100vw - 2rem)` on a phone and `94.4vw` up to where it reaches its cap (`widths.article` for article images, 64rem; 85rem for the cover). `sizes` can't read custom properties, so a change to the margin or the widths needs these numbers changed too. Images in a gallery row use `widths.galleryItem`.
-- A smaller width has its height rounded, so its aspect ratio is a hair off the source's, and `height: auto` would follow whichever file the browser picked. The cover, article images and the compare's before image set `aspect-ratio` to their width and height (`ratio` in `case-study.styles.ts`, `Gallery.styles.ts` and `Compare.styles.ts`), so the layout is the same whichever file loads.
+- A smaller width has its height rounded, so its aspect ratio is a hair off the source's, and `height: auto` would follow whichever file the browser picked. The cover, article images and the compare's before image set `aspect-ratio` to their width and height (`style:aspect-ratio` in the case study page and `Compare.svelte`, and an inline `aspect-ratio` that `src/lib/server/markdown/figures.ts` writes on article images; gallery images keep their 16:9 frame), so the layout is the same whichever file loads.
 - Video posters are one AVIF at the poster's own size (`poster` takes a single URL), and every browser in `baseline 2025` reads AVIF.
 - `kit.version.name` is the commit (`CF_PAGES_COMMIT_SHA` on Cloudflare Pages), so a build of the same commit gives the same output. Without it, SvelteKit's default (the build time) stays.
 
@@ -48,8 +48,11 @@ pyftsubset mono.ttf --unicodes=$UNICODES --no-hinting --flavor=woff2 --output-fi
 pyftsubset GeistPixel-Square.woff2 --unicodes=$UNICODES --no-hinting --flavor=woff2 --output-file=src/fonts/geist-pixel-square.woff2
 ```
 
-- StyleX adds its CSS after Vite has minified the stylesheet, so it minifies its own rules with Lightning CSS. Its browser targets come from `browserslist` in `package.json`.
-- The StyleX plugin hard-codes `enforce: "pre"` and has no option for it, so it would run its Babel step on raw `.svelte` files and fail to parse them. `vite.config.ts` clears `enforce` so it runs on Svelte's compiled JavaScript instead.
+### CSS
+
+- Each component's `<style>` and each imported `.css` file becomes CSS that SvelteKit splits by route: a page links the CSS of its layout, its page and the components they import, and a component loaded later (the stickers) brings its own. Why one file isn't an option is in [styling.md](styling.md).
+- The tokens come from `virtual:tokens.css`, which `tools/styles/vite.ts` builds from `src/lib/styles/tokens.ts`, so a token change reloads in `vp dev`.
+- `@media (--phone)` and the other custom media are replaced with their queries before Svelte and Vite see the CSS, by the same checker that rejects raw values ([styling.md](styling.md)).
 
 ## Content checks at build
 
@@ -83,8 +86,8 @@ Tweets are fetched once per build, cached by id. SvelteKit loads the content twi
 ## Lint and type checks
 
 - `vp run lint` runs `tsrs --noEmit` first (`@effect/tsgo`'s build of tsrs, the Rust port of TypeScript 7, with Effect's diagnostics). It type-checks the whole program, Markdown included, which Oxlint's `typeCheck` would skip. `--runExternalCode` lets it start the content mapper. Then Oxlint runs the type-aware rules on tsrs.
-- `vp run check` type-checks `.svelte` files (svelte-check). Lint doesn't.
-- Lint also runs the StyleX rules (`tools/oxlint-styles.ts`) and `comments/no-comments` (`tools/oxlint-comments.ts`), which reports every comment that isn't a tool directive (`oxlint-`, `eslint-`, `@ts-`). Decisions go in `docs/`.
+- `vp run check` type-checks `.svelte` files (svelte-check). Lint doesn't. It also runs the style checker on every `<style>` block, through the preprocessor, and fails on a selector nothing matches (`--compiler-warnings css_unused_selector:error`). The build fails on one too (`onwarn` in `vite.config.ts`).
+- Lint also runs `comments/no-comments` (`tools/oxlint-comments.ts`), which reports every comment that isn't a tool directive (`oxlint-`, `eslint-`, `@ts-`), and then `tools/styles/lint.ts`: every style problem in every `.svelte` and `.css` file, unused tokens and unused shared classes ([styling.md](styling.md)). Oxlint can't read CSS, which is why that is a script of its own. Decisions go in `docs/`.
 
 ## Pre-commit
 

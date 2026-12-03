@@ -1,20 +1,20 @@
 # Stickers
 
-The landing page's peelable stickers and their sticker book are `src/lib/Stickers.svelte`. The fold maths is in `src/lib/stickers/fold.ts`, the die-cut shapes in `cut.ts` and `marks.ts` (every mark; the Knerrich K is in `symbol.ts`, so the header, on every page, doesn't load the other marks), the sounds in `src/lib/sound.svelte.ts` (the whole site uses them), and the styles in `src/lib/Stickers.styles.ts`.
+The landing page's peelable stickers and their sticker book are `src/lib/Stickers.svelte`. The fold maths is in `src/lib/stickers/fold.ts`, the die-cut shapes in `cut.ts` and `marks.ts` (every mark; the Knerrich K is in `symbol.ts`, so the header, on every page, doesn't load the other marks), the sounds in `src/lib/sound.svelte.ts` (the whole site uses them), and the styles in its `<style>` block.
 
 A sticker is die-cut along its mark, unless it's a `badge`: a circle of holo, chrome or `foil` with the mark printed on it in `ink`. `foil` is the offer cards' look: iridescent foil with glitter, lit by its card (`lights`, see [motion.md](motion.md)). Its mark is a pixel icon (`pixel` in `marks.ts` reads the icon's SVG), printed at a fixed 36px, 24px on phones, so its pixels land on whole screen pixels ([Icons.md](Icons.md)). A die-cut shows the brand's `colourFile`, or is printed in `ink` all over; an illustration (`art`) draws its details over that `ink` in its own colours (`src/lib/stickers/art.ts`): ordered layers of paths, each with its own paint, drawn by the `drawing` snippet in `Stickers.svelte`. A layer can name the shapes in front of it (`hiddenBy`), which mask it out: the Opera House's rear sails don't show their lines through the front ones. A sail can't simply be filled to cover them, because the undersides beside it would disappear too.
 
 ## Units and coordinates
 
-- A sticker's state is set on it as custom properties (`stickerState` in `src/lib/styles/tokens.stylex.ts`; the `sticker` group beside it holds its colours and sizes, imported as `p` in `Stickers.svelte`, where `sticker` is the snippet's name). Position, rotation, origin and fold are plain numbers, not lengths, so they can go into `calc()` and `matrix()`; the styles add the units. `--sticker-px`/`--sticker-py` (the light's position) are percentages.
-- `--sticker-peel`, `--sticker-px` and `--sticker-py` are typed with `stylex.types`, which registers them with `@property`, so they transition. The others jump.
+- A sticker's state is set on it as custom properties (`style:` directives on the sticker; the names are `stickerState` in `src/lib/styles/tokens.ts`, and the `sticker` group beside it holds its colours and sizes, which `Stickers.svelte` reads as `"var(--sticker-ink)"` strings). Position, rotation, origin and fold are plain numbers, not lengths, so they can go into `calc()` and `matrix()`; the styles add the units. `--sticker-px`/`--sticker-py` (the light's position) are percentages.
+- `--sticker-peel`, `--sticker-px` and `--sticker-py` are `registered()` tokens, which the token plugin registers with `@property`, so they transition. The others jump.
 - `--sticker-x`/`--sticker-y` are px in the sticker layer. `--sticker-rotate` is degrees: the resting turn plus the tilt while carried. `--sticker-ox`/`--sticker-oy` are what it turns and scales around (where it was last grabbed), in px from its top left.
 - The fold works in the sticker's own px: origin at its top left, unrotated. `toLocal` converts a pointer into that space.
 - Angles for shading (`Fold.angle`, `--sticker-fold-angle`) use the CSS gradient convention (0deg is up, clockwise), not `atan2`'s.
 
 ## Size
 
-`--sticker-size` in `tokens.stylex.ts` is the side of a square of the same area, so a wide sticker is wider and lower, not smaller (`frameOf`). Two corrections on top: badges (circles) get `--sticker-round` (1.1×) so they look as big, and long shapes get 0.1× more per step of aspect ratio, up to 1.2× (`LONG_PER_ASPECT`, `LONG_MAX`).
+`--sticker-size` in `tokens.ts` is the side of a square of the same area, so a wide sticker is wider and lower, not smaller (`frameOf`). Two corrections on top: badges (circles) get `--sticker-round` (1.1×) so they look as big, and long shapes get 0.1× more per step of aspect ratio, up to 1.2× (`LONG_PER_ASPECT`, `LONG_MAX`).
 
 ## The fold
 
@@ -25,7 +25,7 @@ A sticker is die-cut along its mark, unless it's a `badge`: a circle of holo, ch
 - The grab point's own depth is added gradually, over a pull of twice that depth, so a touch alone lifts nothing.
 - On touch, the first 6px of the pull (`AIM`) set the direction instead of the edge's normal.
 - Progress is measured by area (`foldedShare`, sampled on a grid), not depth: along a slant a thin sticker is mostly over long before the fold reaches its far corner. It comes off once 85% is folded and the pull is at least the sticker's shorter side.
-- In CSS (`Stickers.styles.ts`), the kept part is the body clipped by a polygon on one side of the fold line; the flap is a copy clipped to the other side and mirrored with a `matrix()`. The polygons reach 1000px from the fold, far past any sticker's diagonal, so each covers its whole side of the sticker.
+- In CSS (`Stickers.svelte`), the kept part is the body clipped by a polygon on one side of the fold line; the flap is a copy clipped to the other side and mirrored with a `matrix()`. The polygons reach 1000px from the fold, far past any sticker's diagonal, so each covers its whole side of the sticker.
 - A pull at 120° or more off the inward normal lifts nothing, one at 100° or less lifts fully, with a smooth blend between (`PULL_LIFTS_NOTHING`, `PULL_LIFTS_FULLY`).
 - The flap's opacity is its peel in px, clamped to 1: an empty fold can leave a hairline along its edge. It follows the transitioned `--sticker-peel`, so the flap still folds back after a drop; removing it at a peel of 0 would cut that short.
 
@@ -42,7 +42,7 @@ A sticker is die-cut along its mark, unless it's a `badge`: a circle of holo, ch
 - With a mouse, only a band around the edge grabs (the ring SVG's stroke). The face has inert shapes over it, so the middle does nothing. With a coarse pointer the ring hit-tests its whole area, so the whole sticker grabs.
 - The ring is stroked with a clear paint: some engines only hit-test a stroke that has a paint.
 - `touch-action: none` is on the ring's `svg`, not the shapes: Chrome ignores it on SVG shapes. iOS may still pan, so `holdTouch` also cancels `touchstart` on the ring.
-- iOS Safari would open its "save image" menu or select text on a long press. `src/app.css` turns that off for `[data-stickers]` and everything inside it; why it isn't a StyleX style is in [styling.md](styling.md).
+- iOS Safari would open its "save image" menu or select text on a long press. `src/app.css` turns that off for `[data-stickers]` and everything inside it.
 - Only the main button grabs: on macOS a ctrl-click opens the context menu and never sends a `pointerup`.
 - `setPointerCapture` throws if the pointer is already released (a quick click in the book). The sticker then goes back.
 - Moves with no distance, sent around a scroll, are ignored.
@@ -59,7 +59,7 @@ A sticker is die-cut along its mark, unless it's a `badge`: a circle of holo, ch
 - The fall animates only `transform` and `opacity`, so the compositor runs it. A sticker keeps its resting shadow while it falls: animating the `filter`, or the light (`--sticker-px`, `--sticker-py`) on the whole sticker, restyled every element of every falling sticker each frame, and black shadows barely show on the dark page. The foil's glint still sweeps in as a badge lands: `glint` animates the light on its sheen alone, one element with no children.
 - Layout waits for `document.fonts.ready`, since the type sets the anchors' size. After that, stickers not moved by hand follow their spots when the page reflows or grows as images load (a `ResizeObserver` on the layer and one per sticker).
 - The page container (`shell.page` in `src/routes/+layout.svelte`) has no `z-index`, so the sticker layer covers the footer (`z-index: -1`) and a carried sticker can lift over the bottom bar. The layer is placed against the root (`shell.root`), not the page, so it spans the footer too: a sticker can be carried over the footer and left there. Against the page, it would be cut off at the page's bottom edge and pushed back above it on drop, though the footer is behind the page.
-- The layers that overlap are `stack` in `tokens.stylex.ts`: the sticker layer, the bottom bar, the layer while a sticker is lifted (over the bar), the book and its cover, and a held sticker (over the book: `stack.held` is added to its own place in the pile, so the one picked up last stays on top).
+- The layers that overlap are `stack` in `tokens.ts` (the CSS reads `--stack-*`): the sticker layer, the bottom bar, the layer while a sticker is lifted (over the bar), the book and its cover, and a held sticker (over the book: `stack.held` is added to its own place in the pile, so the one picked up last stays on top).
 - Wheel deltas in lines are taken as 16px (`LINE_PX`); browsers don't expose the line height they mean.
 
 ## What's remembered

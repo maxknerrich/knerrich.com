@@ -20,11 +20,11 @@ Highlighted at build by `src/lib/server/markdown/code.ts`, which gives each line
 
 ## Visualizations lit in the brand
 
-`stepper.card` sets `--glow` to the page's `--brand`, so a visualization on a case study lights up in the client's color. `--viz-lit` mixes `--glow` where it's declared, on the root, so the card mixes its own from `--brand` too. The same goes for any variable that mixes `--glow`: one in a `.stylex.ts` file is mixed on the root, in the site's green. So `kit.stylex.ts` (the tldraw kit steps) holds only fixed values, and `KitSteps.svelte` builds its blue fills from `--glow` itself.
+`stepper-card` sets `--glow` to the page's `--brand`, so a visualization on a case study lights up in the client's color. `--viz-lit` mixes `--glow` where it's declared, on the root, so the card mixes its own from `--brand` too. The same goes for any token that mixes `--glow`: tokens are mixed on the root, in the site's green. So the `kit` tokens (the tldraw kit steps) hold only fixed values, and `KitSteps.svelte` builds its blue fills from `--glow` itself.
 
 ## Shared panels
 
-The visualizations (all but the tldraw kit, which is a drawing) and the chart draw from `board` (`src/lib/styles/board.ts`): panels with a caps header and an icon, rows of mono key and value on a subgrid, links between panels with a travelling packet, and `lit`/`active` in `--glow`, which is the page's brand. A new visualization uses these instead of its own boxes and type, so they all share spacing and look, and only the content and the accent change. The timing replay's app windows (`Timing.styles.ts`) match them, and the chart borrows its stage, table and corner button.
+The visualizations (all but the tldraw kit, which is a drawing) and the chart draw from the `board-*` classes (`src/lib/styles/board.css`): panels with a caps header and an icon, rows of mono key and value on a subgrid, links between panels with a travelling packet, and `lit`/`active` in `--glow`, which is the page's brand. A new visualization uses these instead of its own boxes and type, so they all share spacing and look, and only the content and the accent change. The timing replay's app windows (`Timing.svelte`) match them, and the chart shares its stage, table and corner button (`timing-*` in `src/lib/styles/timing.css`).
 
 ## Charts and stats
 
@@ -51,4 +51,4 @@ Their entrances wait for `playInView` / `playInTurn` (see [motion.md](motion.md)
 
 ## Video
 
-`preload="none"`, so a clip downloads nothing while it's far away. A second observer with a viewport of margin sets `preload` to `auto` once the clip is within a screen of the viewport, so it has buffered by the time it's half in view and plays. Pressing play loads it anyway. The `src` stays in the markup, so without JavaScript the browser's controls still play it. The poster is an AVIF of its first frame. The sheets behind it fan out on hover and focus through `paperMarker`. The page is drawn with an empty `alt`; the link's label names the paper and the PDF.
+`preload="none"`, so a clip downloads nothing while it's far away. A second observer with a viewport of margin sets `preload` to `auto` once the clip is within a screen of the viewport, so it has buffered by the time it's half in view and plays. Pressing play loads it anyway. The `src` stays in the markup, so without JavaScript the browser's controls still play it. The poster is an AVIF of its first frame. The sheets behind it fan out on hover and focus of the link (`.link:is(:hover, :focus-visible) &`). The page is drawn with an empty `alt`; the link's label names the paper and the PDF.

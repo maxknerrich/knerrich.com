@@ -40,6 +40,10 @@ transitionProperty: { default: "none", [media.motion]: "opacity" },
 
 Each offer card is one link, like a project card. It's named by its title and its "Contact me" (`aria-labelledby`), so two links aren't both just "Contact me", and described by its pitch. Its sticker is in the sticker layer, which is `aria-hidden`.
 
+### Content cards
+
+The cards block's tiles aren't controls, so they take no focus. Their text is always shown and only brightens on hover: text revealed by hover alone needs a focus stop that does nothing else to reach it by keyboard, and a toggle (`details`, or a button with `aria-expanded`) would hide it from screen readers or need JavaScript.
+
 ### Stickers
 
 The stickers (`src/lib/Stickers.svelte`) are an easter egg and decoration only, on purpose:

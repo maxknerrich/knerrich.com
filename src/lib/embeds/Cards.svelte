@@ -8,7 +8,7 @@
 
 <ul class="grid">
   {#each items as { title, text, icon, wide } (title)}
-    <li tabindex={text ? 0 : undefined} class={["tile", wide && "wide", "glass-focus"]}>
+    <li class={["tile", wide && "wide"]}>
       {#if icon && isIconName(icon)}<span class="mark"><Icon svg={sources[icon]} class="icon" /></span>{/if}
       <p class="title">{title}</p>
       {#if text}
@@ -41,7 +41,6 @@
     border-style: solid;
     border-color: var(--hairline);
     border-radius: var(--radius-card);
-    outline: none;
     transition-property: none;
     transition-duration: var(--duration-slow);
 
@@ -78,7 +77,7 @@
     transition-property: none;
     transition-duration: var(--duration-slow);
 
-    .tile:is(:hover, :focus-visible) & {
+    .tile:hover & {
       color: var(--glow);
     }
 
@@ -98,8 +97,6 @@
   }
 
   .text {
-    opacity: 1;
-    translate: 0 0;
     transition-property: none;
     transition-duration: var(--duration-slow);
     transition-timing-function: var(--ease-out);
@@ -109,26 +106,15 @@
     text-wrap: pretty;
 
     @media (--hover) {
-      opacity: 0;
-      translate: 0 var(--space-4);
-    }
+      color: var(--text-muted);
 
-    @media (--hover) {
       .tile:hover & {
-        opacity: 1;
-        translate: 0 0;
-      }
-    }
-
-    @media (--hover) {
-      .tile:focus-visible & {
-        opacity: 1;
-        translate: 0 0;
+        color: var(--text-secondary);
       }
     }
 
     @media (--motion) {
-      transition-property: opacity, translate;
+      transition-property: color;
     }
   }
 </style>

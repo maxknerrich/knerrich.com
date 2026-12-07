@@ -2,7 +2,6 @@ import { globSync, readFileSync } from "node:fs";
 import { extname } from "node:path";
 
 const ROOT = new URL("../", import.meta.url).pathname;
-const BASELINE = "tools/comments-baseline.json";
 const FILES = ["*.md", "{src,static,docs}/**/*.{svelte,css,html,svg,md}"];
 
 const CSS = /\/\*[\s\S]*?\*\//g;
@@ -30,27 +29,11 @@ function comments(path: string) {
   );
 }
 
-const baseline: Partial<Record<string, number>> = JSON.parse(readFileSync(ROOT + BASELINE, "utf8"));
-const found = new Map(
-  globSync(FILES, { cwd: ROOT })
-    .map((path) => [path, comments(path)] as const)
-    .filter(([, lines]) => lines.length),
+const reports = globSync(FILES, { cwd: ROOT }).flatMap((path) =>
+  comments(path).map(
+    (line) => `${path}:${line} No comments: name it, type it, test it, or put the reason in docs/.`,
+  ),
 );
-const reports: string[] = [];
-
-for (const path of new Set([...found.keys(), ...Object.keys(baseline)])) {
-  const lines = found.get(path) ?? [];
-  const allowed = baseline[path] ?? 0;
-  if (lines.length > allowed)
-    for (const line of lines)
-      reports.push(
-        `${path}:${line} No comments: name it, type it, test it, or put the reason in docs/ (${lines.length} here, ${BASELINE} allows ${allowed}).`,
-      );
-  else if (lines.length < allowed)
-    reports.push(
-      `${path} has ${lines.length} comment${lines.length === 1 ? "" : "s"} left: lower its entry in ${BASELINE} to ${lines.length}${lines.length ? "" : " by removing it"}.`,
-    );
-}
 
 if (reports.length) {
   console.error(reports.join("\n"));

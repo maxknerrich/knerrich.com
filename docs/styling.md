@@ -9,7 +9,7 @@ Styles are plain CSS in Svelte `<style>` blocks, scoped by Svelte. Values come f
 
 ### Layers
 
-`app.css` sets the order: `reset, base, tokens, shared`. Component styles are not in a layer, so they win over all of these: a component's class beats a shared class on the same element, whatever the order of the classes in `class`. Where a shared style must win, give it the property itself rather than relying on order. `timing.css` is not in a layer either, as it plays the part of the two components' own styles.
+`src/app.html` declares the order, `reset, base, tokens, shared`, in an inline `<style>` ahead of every stylesheet, so it holds whichever loads first: in `vp dev` a page's stylesheets (`stepper.css`, say) can load before the layout's `app.css`. Component styles are not in a layer, so they win over all of these: a component's class beats a shared class on the same element, whatever the order of the classes in `class`. Where a shared style must win, give it the property itself rather than relying on order. `timing.css` is not in a layer either, as it plays the part of the two components' own styles.
 
 ### Tokens
 

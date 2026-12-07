@@ -8,7 +8,6 @@
 
 <ul class="grid">
   {#each items as { title, text, icon, wide } (title)}
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <li tabindex={text ? 0 : undefined} class={["tile", wide && "wide", "glass-focus"]}>
       {#if icon && isIconName(icon)}<span class="mark"><Icon svg={sources[icon]} class="icon" /></span>{/if}
       <p class="title">{title}</p>

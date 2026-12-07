@@ -142,7 +142,6 @@
       </div>
     {/each}
   </div>
-  <!-- svelte-ignore a11y_interactive_supports_focus, a11y_no_noninteractive_element_interactions -->
   <div class="stepper-controls" role="group" aria-label="Steps" {onkeydown}>
     <div class="stepper-pager">
     <button

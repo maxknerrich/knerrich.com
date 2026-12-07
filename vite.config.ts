@@ -18,7 +18,7 @@ export default defineConfig({
   },
   staged: {
     "*.{ts,js,json,css,html,md,yaml,yml}": "vp fmt",
-    "*.{ts,js,svelte,md,css}": () => "vp run lint",
+    "*.{ts,js,svelte,md,css,html,svg}": () => "vp run lint",
   },
   build: { cssTarget: "esnext" },
   worker: { format: "es", plugins: () => [hiPrint()] },

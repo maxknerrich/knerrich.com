@@ -142,10 +142,11 @@
       </div>
     {/each}
   </div>
-  <div class="stepper-controls" role="group" aria-label="Steps" {onkeydown}>
+  <div class="stepper-controls" role="group" aria-label="Steps">
     <div class="stepper-pager">
     <button
       type="button"
+      {onkeydown}
       class={["stepper-button", stepping.playing && "stepper-playing", "glass-focus"]}
       aria-label={stepping.playing ? "Pause" : "Play steps"}
       onclick={() => (stepping.playing ? stepping.pause() : stepping.play())}
@@ -154,6 +155,7 @@
     </button>
     <button
       type="button"
+      {onkeydown}
       class="stepper-button glass-focus"
       aria-label="Start over"
       disabled={stepping.atStart}
@@ -165,8 +167,10 @@
     <div class="stepper-pager">
       <button
         type="button"
+        {onkeydown}
         class="stepper-button glass-focus"
         aria-label="Previous step"
+        aria-keyshortcuts="ArrowLeft"
         disabled={stepping.atStart && !stepping.playing}
         onclick={() => stepping.go(stepping.atStart ? steps.length - 1 : stepping.index - 1)}
       >
@@ -178,8 +182,10 @@
       </p>
       <button
         type="button"
+        {onkeydown}
         class="stepper-button glass-focus"
         aria-label="Next step"
+        aria-keyshortcuts="ArrowRight"
         disabled={stepping.atEnd && !stepping.playing}
         onclick={() => stepping.go(stepping.atEnd ? 0 : stepping.index + 1)}
       >

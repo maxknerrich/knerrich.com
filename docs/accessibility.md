@@ -29,6 +29,7 @@ transitionProperty: { default: "none", [media.motion]: "opacity" },
 
 - Code line numbers come from CSS `content` with empty alt text (`/ ""`), so they aren't read.
 - The stepper's counter is `aria-live="polite"` while stepped by hand, and `off` while it plays on its own, so it doesn't talk over the page.
+- The stepper's arrow keys are handled on its buttons, where focus is, not on the group around them. Previous and Next name their key in `aria-keyshortcuts` (`ArrowLeft`, `ArrowRight`).
 - Charts hide their drawing and legend (`aria-hidden`) and give screen readers a table of the numbers instead.
 - A section heading is named by its text only (`aria-labelledby` its own text), so the copy-link button inside it doesn't show up in the headings list.
 - The stepper, playback and timing figures keep their buttons in the `<figcaption>`, which must be the figure's first or last child. Playback and timing figures are named (`aria-labelledby`) by the caption's text alone.

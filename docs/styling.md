@@ -63,12 +63,13 @@ It rejects:
 - An unknown custom media and an unknown CSS property (`known-css-properties`, the list stylelint uses).
 - In lint: a token nothing uses (the `--code-token-*` ones are used by Shiki's output) and a class in a shared `.css` file that no component or module names.
 
-Raw values are fine inside `@font-face` and `@property`, and in a `.css` file's `tokens` layer (`hi.css` keeps its own). Where a raw value is right, put `/* styles-allow-raw */` on the line above the declaration. The cases so far: the root's `font-size: 16px`, and SVG user units, which scale with the drawing.
+Raw values are fine inside `@font-face` and `@property`, and in a `.css` file's `tokens` layer (`hi.css` keeps its own).
 
 Svelte itself warns about a selector nothing in the component matches. `vp run check` (`--compiler-warnings css_unused_selector:error`) and the build (`onwarn` in `vite.config.ts`) make that an error. A class Svelte can't see statically (`class={paint}`, `class="paint-{name}"`) counts as matching anything, so keep classes literal where you can: `class={["row", compact && "compact"]}` or `class:now`.
 
 ### Type and units
 
+- The root font size is left to the browser, so a reader's own font size setting scales the site.
 - The type roles (`type-*` in `shared.css`) are sized for a 1440px wide window: each `clamp()` reaches its maximum about there. For a new size, the `vw` value is the maximum in px divided by 14.4.
 - The hero headline (`--type-display`) is sized in `cqi` of the page (`.page` in `src/routes/+layout.svelte`), so it keeps its line breaks at any width, and stops growing at `--content-width`, where the content does. Its scale is set to fill three lines with the current copy; phones get their own so "car dashboards." stays on one line. Both match the earlier `vw` sizes where the scrollbar takes no room (phones, macOS); where `scrollbar-gutter` reserves 15px the headline is about 1% smaller.
 - Sticker sizes are in `em`, so a sticker scales with its font size (`--type-sticker`).

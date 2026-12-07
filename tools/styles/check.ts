@@ -23,7 +23,6 @@ const SCALES: [RegExp, string][] = [
 const SPACING = /^(?:margin|padding)(?:-|$)|^(?:gap|row-gap|column-gap)$/;
 const NEUTRAL = /^(?:0|auto|inherit|initial|unset|none|50%)$/;
 const CUSTOM_MEDIA = /\((--[\w-]+)\)/g;
-const ALLOW = "styles-allow-raw";
 
 const isNode = (value: unknown): value is Node =>
   typeof value === "object" && value !== null && typeof Reflect.get(value, "type") === "string";
@@ -148,13 +147,6 @@ export function checkStyle(
       report(`Unknown CSS property "${property}".`);
     if (within.some((rule) => /^@(?:font-face|property)\b/.test(rule))) continue;
     if (definitions && within.includes("@layer tokens")) continue;
-    if (
-      css
-        .slice(Math.max(0, node.start - 200), node.start)
-        .trimEnd()
-        .endsWith(`/* ${ALLOW} */`)
-    )
-      continue;
     const raw = rawValue(property, value);
     if (raw) report(raw);
   }
